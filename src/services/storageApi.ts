@@ -52,6 +52,32 @@ export async function saveLedgerToServer(
   return 'browser';
 }
 
+export interface WebullSyncResult {
+  ok: boolean;
+  data: LedgerData | null;
+  addedEquity: number;
+  addedOptions: number;
+  addedAssignments: number;
+  readOnlyVerified: boolean;
+  syncedAt: string;
+}
+
+export async function syncWebullFromServer(): Promise<WebullSyncResult> {
+  const resp = await fetch('/api/sync-webull', { method: 'POST' });
+  const json = (await resp.json()) as WebullSyncResult & { error?: string };
+  if (!resp.ok || !json.ok) {
+    throw new Error(json.error || 'Webull sync failed');
+  }
+  if (json.data) {
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(json.data));
+    } catch {
+      // ignore quota errors
+    }
+  }
+  return json;
+}
+
 export async function fetchLiveQuotes(
   symbols: string[],
 ): Promise<{ quotes: Record<string, number>; failed: string[] }> {

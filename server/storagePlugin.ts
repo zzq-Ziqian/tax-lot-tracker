@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -5,6 +6,27 @@ import type { Plugin } from 'vite';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const LEDGER_FILE = path.join(DATA_DIR, 'ledger.json');
+const SYNC_SCRIPT = path.resolve(process.cwd(), 'scripts/sync-webull.mjs');
+
+let syncInProgress = false;
+
+function runWebullSyncScript(): Promise<{ stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      process.execPath,
+      [SYNC_SCRIPT],
+      { cwd: process.cwd(), timeout: 120_000, maxBuffer: 2 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          const msg = (stderr || stdout || err.message || 'Webull sync failed').trim();
+          reject(new Error(msg));
+          return;
+        }
+        resolve({ stdout, stderr });
+      },
+    );
+  });
+}
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -102,6 +124,43 @@ export function localStoragePlugin(): Plugin {
             }
             return;
           }
+        }
+
+        if (url.pathname === '/api/sync-webull' && req.method === 'POST') {
+          if (syncInProgress) {
+            sendJson(res, 409, { error: 'A Webull sync is already running.' });
+            return;
+          }
+          syncInProgress = true;
+          try {
+            const { stdout } = await runWebullSyncScript();
+            const raw = fs.existsSync(LEDGER_FILE) ? fs.readFileSync(LEDGER_FILE, 'utf8') : null;
+            const data = raw ? JSON.parse(raw) : null;
+            const addedMatch = stdout.match(
+              /Added this run -> Equity: (\d+), Options: (\d+), Auto-reconciled assignments: (\d+), Splits: (\d+)/,
+            );
+            const addedEquity = addedMatch ? Number(addedMatch[1]) : 0;
+            const addedOptions = addedMatch ? Number(addedMatch[2]) : 0;
+            const addedAssignments = addedMatch ? Number(addedMatch[3]) : 0;
+            const readOnlyVerified =
+              stdout.includes('Non-Trading (Read-Only OK)') && !stdout.includes(': Trading');
+            sendJson(res, 200, {
+              ok: true,
+              data,
+              addedEquity,
+              addedOptions,
+              addedAssignments,
+              readOnlyVerified,
+              syncedAt: new Date().toISOString(),
+            });
+          } catch (err) {
+            sendJson(res, 500, {
+              error: err instanceof Error ? err.message : 'Webull sync failed',
+            });
+          } finally {
+            syncInProgress = false;
+          }
+          return;
         }
 
         if (url.pathname === '/api/quotes' && req.method === 'GET') {

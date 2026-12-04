@@ -1,52 +1,48 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Calculator,
-  Database,
-  FileSpreadsheet,
-  HardDrive,
-  LayoutDashboard,
-  ReceiptText,
-  Sparkles,
-} from 'lucide-react';
+import { Check, RefreshCw } from 'lucide-react';
 import type { Account, LedgerData, StockSplit, Transaction } from './types/ledger';
 import { computePortfolio, todayISO } from './engine/taxEngine';
-import { createEmptyLedger, createSampleLedger } from './data/sampleLedger';
+import { createEmptyLedger } from './data/sampleLedger';
 import {
   fetchLiveQuotes,
   loadLedgerFromServer,
   saveLedgerToServer,
+  syncWebullFromServer,
 } from './services/storageApi';
 import { PositionsDashboard } from './components/PositionsDashboard';
 import { SellSimulator } from './components/SellSimulator';
-import { ImportPanel } from './components/ImportPanel';
 import { LedgerManager } from './components/LedgerManager';
 import { RealizedGainsView } from './components/RealizedGainsView';
 
-type TabKey = 'dashboard' | 'simulator' | 'import' | 'ledger' | 'realized';
+type TabKey = 'dashboard' | 'simulator' | 'ledger' | 'realized';
+
+const TABS: ReadonlyArray<readonly [TabKey, string]> = [
+  ['dashboard', 'Positions'],
+  ['simulator', 'Sell Simulator'],
+  ['ledger', 'Ledger'],
+  ['realized', 'Realized'],
+];
 
 export const App: React.FC = () => {
   const [ledger, setLedger] = useState<LedgerData | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
   const [simulatorSymbol, setSimulatorSymbol] = useState<string | null>(null);
-  const [storageMode, setStorageMode] = useState<'disk' | 'browser'>('disk');
-  const [saveIndicator, setSaveIndicator] = useState<string>('Loading...');
+  const [syncingWebull, setSyncingWebull] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<{
+    text: string;
+    tone: 'ok' | 'error';
+  } | null>(null);
   const [refreshingQuotes, setRefreshingQuotes] = useState(false);
   const [quoteStatus, setQuoteStatus] = useState<string | null>(null);
   const initializedRef = useRef(false);
+  const skipNextSaveRef = useRef(false);
 
-  // Load saved ledger from local disk API (or seed with sample data on first run)
+  // Load saved ledger from local disk API
   useEffect(() => {
     let cancelled = false;
-    loadLedgerFromServer().then(({ data, storageMode: mode }) => {
+    loadLedgerFromServer().then(({ data }) => {
       if (cancelled) return;
-      setStorageMode(mode);
-      if (data) {
-        setLedger(data);
-        setSaveIndicator(mode === 'disk' ? 'Saved to data/ledger.json' : 'Saved locally');
-      } else {
-        setLedger(createSampleLedger());
-        setSaveIndicator('Demo dataset loaded');
-      }
+      setLedger(data ?? createEmptyLedger());
       initializedRef.current = true;
     });
     return () => {
@@ -54,17 +50,15 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Auto-save whenever ledger changes (debounced lightly)
+  // Auto-save whenever ledger changes locally
   useEffect(() => {
     if (!initializedRef.current || !ledger) return;
-    setSaveIndicator('Saving...');
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
-      saveLedgerToServer(ledger).then((mode) => {
-        setStorageMode(mode);
-        setSaveIndicator(
-          mode === 'disk' ? 'Saved to data/ledger.json' : 'Saved in browser',
-        );
-      });
+      void saveLedgerToServer(ledger);
     }, 250);
     return () => clearTimeout(timer);
   }, [ledger]);
@@ -74,12 +68,35 @@ export const App: React.FC = () => {
     return computePortfolio(ledger, todayISO());
   }, [ledger]);
 
-  const updateLedger = useCallback(
-    (updater: (prev: LedgerData) => LedgerData) => {
-      setLedger((prev) => (prev ? updater(prev) : prev));
-    },
-    [],
-  );
+  const updateLedger = useCallback((updater: (prev: LedgerData) => LedgerData) => {
+    setLedger((prev) => (prev ? updater(prev) : prev));
+  }, []);
+
+  const handleSyncWebull = useCallback(async () => {
+    setSyncingWebull(true);
+    setSyncMessage(null);
+    try {
+      const res = await syncWebullFromServer();
+      if (res.data) {
+        skipNextSaveRef.current = true;
+        setLedger(res.data);
+      }
+      const totalNew = res.addedEquity + res.addedOptions + res.addedAssignments;
+      const summary = totalNew > 0 ? `Synced +${totalNew} new` : 'Up to date';
+      setSyncMessage({
+        text: res.readOnlyVerified ? `${summary} · Read-only` : summary,
+        tone: 'ok',
+      });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : 'Sync failed';
+      setSyncMessage({
+        text: raw.length > 90 ? `${raw.slice(0, 90)}…` : raw,
+        tone: 'error',
+      });
+    } finally {
+      setSyncingWebull(false);
+    }
+  }, []);
 
   const handleUpdatePrice = useCallback(
     (symbol: string, price: number) => {
@@ -108,10 +125,10 @@ export const App: React.FC = () => {
       setQuoteStatus(
         failed.length > 0
           ? `Updated ${count} prices (${failed.join(', ')} unavailable)`
-          : `Updated ${count} live prices`,
+          : `Prices updated`,
       );
     } catch {
-      setQuoteStatus('Could not reach live quote API (you can edit prices manually)');
+      setQuoteStatus('Price refresh unavailable');
     } finally {
       setRefreshingQuotes(false);
     }
@@ -127,17 +144,6 @@ export const App: React.FC = () => {
       updateLedger((prev) => ({
         ...prev,
         taxRates: { shortTermRate, longTermRate },
-      }));
-    },
-    [updateLedger],
-  );
-
-  const handleImportTransactions = useCallback(
-    (txs: Transaction[]) => {
-      updateLedger((prev) => ({
-        ...prev,
-        isSampleData: false,
-        transactions: [...prev.transactions, ...txs],
       }));
     },
     [updateLedger],
@@ -217,105 +223,66 @@ export const App: React.FC = () => {
 
   if (!ledger || !snapshot) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
-        Loading local tax-lot ledger...
+      <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-500">
+        Loading ledger...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40">
-              <Calculator className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-white">
-                Webull Tax-Lot Tracker
-              </h1>
-              <div className="text-[11px] text-slate-400">
-                Multi-Account Short-Term vs Long-Term Planner · Default FIFO · Splits &amp; Options
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-slate-400">
-              <HardDrive className="h-3.5 w-3.5 text-emerald-400" />
-              {saveIndicator}
-              {storageMode === 'disk' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+      {/* Compact Single-Bar Header */}
+      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-6">
+            <span className="text-sm font-semibold tracking-tight text-white">
+              Webull Tax Lots
             </span>
-          </div>
-        </div>
 
-        {/* Navigation Tabs */}
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <nav className="-mb-px flex gap-1 overflow-x-auto">
-            {(
-              [
-                ['dashboard', 'Positions & Lots', LayoutDashboard],
-                ['simulator', 'Pre-Sell Simulator', Calculator],
-                ['import', 'Import Webull CSV', FileSpreadsheet],
-                ['ledger', 'Ledger, Options & Splits', Database],
-                ['realized', 'Realized Gains (1099)', ReceiptText],
-              ] as const
-            ).map(([key, label, Icon]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveTab(key)}
-                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-                  activeTab === key
-                    ? 'border-emerald-400 text-emerald-300'
-                    : 'border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200'
+            <nav className="flex items-center gap-1">
+              {TABS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveTab(key)}
+                  className={`rounded-md px-3 py-1.5 text-sm transition ${
+                    activeTab === key
+                      ? 'bg-zinc-800 font-medium text-white'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {syncMessage && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs ${
+                  syncMessage.tone === 'error' ? 'text-rose-400' : 'text-zinc-400'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </nav>
+                {syncMessage.tone === 'ok' && <Check className="h-3.5 w-3.5 text-emerald-400" />}
+                {syncMessage.text}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleSyncWebull}
+              disabled={syncingWebull}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${syncingWebull ? 'animate-spin' : ''}`} />
+              {syncingWebull ? 'Syncing…' : 'Sync Webull'}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {/* Sample Data Notice Banner */}
-        {ledger.isSampleData && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-950/25 px-4 py-3 text-xs text-amber-200">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
-              <span>
-                <strong>Viewing Demo Data</strong> (3 Webull accounts, NVDA 10:1 split, AAPL
-                put/call assignments, TSLA cross-account wash sale). Ready to use your real Webull
-                trades?
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveTab('import')}
-                className="rounded-lg bg-amber-500/20 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/35"
-              >
-                Import My Webull CSVs
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLedger(createEmptyLedger());
-                  setActiveTab('import');
-                }}
-                className="rounded-lg border border-amber-500/40 px-3 py-1.5 font-semibold text-amber-300 hover:bg-amber-950/60"
-              >
-                Clear Demo &amp; Start Fresh
-              </button>
-            </div>
-          </div>
-        )}
-
+      <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
         {activeTab === 'dashboard' && (
           <PositionsDashboard
             ledger={ledger}
@@ -337,16 +304,6 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeTab === 'import' && (
-          <ImportPanel
-            ledger={ledger}
-            onImportTransactions={handleImportTransactions}
-            onLoadSampleData={() => setLedger(createSampleLedger())}
-            onClearAllData={() => setLedger(createEmptyLedger())}
-            onRestoreBackup={(restored) => setLedger(restored)}
-          />
-        )}
-
         {activeTab === 'ledger' && (
           <LedgerManager
             ledger={ledger}
@@ -364,13 +321,12 @@ export const App: React.FC = () => {
           <RealizedGainsView ledger={ledger} snapshot={snapshot} />
         )}
 
-        {/* Footer Disclaimer */}
-        <footer className="mt-12 border-t border-slate-900 pt-4 text-center text-[11px] text-slate-600">
-          For personal tax-lot planning and estimation only — not formal tax advice. Always
-          reconcile with your official Webull Consolidated Form 1099-B before filing.
+        <footer className="mt-14 border-t border-zinc-900 pt-4 text-center text-xs text-zinc-600">
+          For personal tax-lot estimation only — reconcile against your Webull Form 1099-B before filing.
         </footer>
       </main>
     </div>
   );
 };
+
 export default App;

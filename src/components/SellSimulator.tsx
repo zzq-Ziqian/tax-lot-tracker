@@ -118,9 +118,9 @@ export const SellSimulator: React.FC<Props> = ({
 
   if (availableTickers.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
-        <div className="text-base font-medium text-slate-300">No open positions to simulate</div>
-        <p className="mt-1 text-sm text-slate-500">
+      <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-12 text-center">
+        <div className="text-base font-medium text-zinc-300">No open positions to simulate</div>
+        <p className="mt-1 text-sm text-zinc-500">
           Import Webull CSVs or add transactions first to compare tax impact across your accounts.
         </p>
       </div>
@@ -132,23 +132,23 @@ export const SellSimulator: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Control Panel */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-white">
               Pre-Sell Multi-Account Tax Simulator
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               Preview exact FIFO tax-lot consumption, compare every Webull account side-by-side,
               and check cross-account 30-day wash-sale risks before placing your sell order.
             </p>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-300">
             <input
               type="checkbox"
               checked={includeIra}
               onChange={(e) => setIncludeIra(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-800 accent-emerald-500"
+              className="rounded border-zinc-600 bg-zinc-800 accent-emerald-500"
             />
             Include IRA accounts in sell options
           </label>
@@ -156,11 +156,11 @@ export const SellSimulator: React.FC<Props> = ({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">Ticker</label>
+            <label className="mb-1 block text-xs font-medium text-zinc-400">Ticker</label>
             <select
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none"
             >
               {availableTickers.map((t) => (
                 <option key={t.symbol} value={t.symbol}>
@@ -171,7 +171,7 @@ export const SellSimulator: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="mb-1 block text-xs font-medium text-zinc-400">
               Shares to Sell
             </label>
             <input
@@ -180,7 +180,7 @@ export const SellSimulator: React.FC<Props> = ({
               step="any"
               value={sellQty}
               onChange={(e) => setSellQty(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm tabular-nums text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-white focus:border-emerald-500 focus:outline-none"
             />
             {activeTicker && (
               <div className="mt-1.5 flex flex-wrap gap-1">
@@ -202,7 +202,7 @@ export const SellSimulator: React.FC<Props> = ({
                       String(Math.round((activeTicker.totalShares / 2) * 10000) / 10000),
                     )
                   }
-                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                  className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-700"
                 >
                   50%
                 </button>
@@ -211,7 +211,7 @@ export const SellSimulator: React.FC<Props> = ({
                   onClick={() =>
                     setSellQty(String(Math.round(activeTicker.totalShares * 10000) / 10000))
                   }
-                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                  className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-700"
                 >
                   100%
                 </button>
@@ -220,7 +220,7 @@ export const SellSimulator: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="mb-1 block text-xs font-medium text-zinc-400">
               Expected Sell Price ($)
             </label>
             <input
@@ -229,17 +229,17 @@ export const SellSimulator: React.FC<Props> = ({
               step="0.01"
               value={sellPrice}
               onChange={(e) => setSellPrice(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm tabular-nums text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-white focus:border-emerald-500 focus:outline-none"
             />
             {activeTicker?.currentPrice !== null && activeTicker && (
-              <div className="mt-1 text-[11px] text-slate-500">
+              <div className="mt-1 text-[11px] text-zinc-500">
                 Tracked price: {formatCurrency(activeTicker.currentPrice)}
               </div>
             )}
           </div>
 
           <div>
-            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-400">
+            <label className="mb-1 flex items-center gap-1 text-xs font-medium text-zinc-400">
               <Calendar className="h-3.5 w-3.5" />
               Planned Sell Date
             </label>
@@ -247,20 +247,20 @@ export const SellSimulator: React.FC<Props> = ({
               type="date"
               value={sellDate}
               onChange={(e) => setSellDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
             />
             <div className="mt-1.5 flex flex-wrap gap-1">
               <button
                 type="button"
                 onClick={() => setSellDate(todayISO())}
-                className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-700"
               >
                 Today
               </button>
               <button
                 type="button"
                 onClick={() => setSellDate(addDaysISO(todayISO(), 30))}
-                className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-700"
+                className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300 hover:bg-zinc-700"
               >
                 +30d
               </button>
@@ -277,7 +277,7 @@ export const SellSimulator: React.FC<Props> = ({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="mb-1 block text-xs font-medium text-zinc-400">
               Assumed Tax Rates (ST / LT)
             </label>
             <div className="flex items-center gap-2">
@@ -294,9 +294,9 @@ export const SellSimulator: React.FC<Props> = ({
                       ledger.taxRates.longTermRate,
                     )
                   }
-                  className="w-full rounded-lg border border-amber-800/60 bg-slate-950 px-2.5 py-2 text-sm tabular-nums text-amber-300 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-lg border border-amber-800/60 bg-zinc-950 px-2.5 py-2 text-sm tabular-nums text-amber-300 focus:border-amber-500 focus:outline-none"
                 />
-                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">
+                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">
                   % ST
                 </span>
               </div>
@@ -313,14 +313,14 @@ export const SellSimulator: React.FC<Props> = ({
                       Math.max(0, Math.min(0.4, Number(e.target.value) / 100)),
                     )
                   }
-                  className="w-full rounded-lg border border-emerald-800/60 bg-slate-950 px-2.5 py-2 text-sm tabular-nums text-emerald-300 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-emerald-800/60 bg-zinc-950 px-2.5 py-2 text-sm tabular-nums text-emerald-300 focus:border-emerald-500 focus:outline-none"
                 />
-                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">
+                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500">
                   % LT
                 </span>
               </div>
             </div>
-            <div className="mt-1 text-[11px] text-slate-500">
+            <div className="mt-1 text-[11px] text-zinc-500">
               Include federal + state + NIIT
             </div>
           </div>
@@ -331,7 +331,7 @@ export const SellSimulator: React.FC<Props> = ({
       {plan && (
         <>
           {/* Optimal Multi-Account Split Summary */}
-          <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/35 to-slate-900/90 p-5">
+          <div className="rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/35 to-zinc-900/90 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
@@ -347,7 +347,7 @@ export const SellSimulator: React.FC<Props> = ({
                     selected accounts (requested {formatShares(plan.requestedShares)}).
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-zinc-300">
                     Minimizes estimated tax by prioritizing Long-Term lots & tax-loss lots across
                     your accounts while respecting each account&apos;s FIFO queue.
                   </p>
@@ -356,7 +356,7 @@ export const SellSimulator: React.FC<Props> = ({
 
               <div className="flex flex-wrap items-center gap-4 text-right">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400">
+                  <div className="text-[11px] uppercase tracking-wider text-zinc-400">
                     Optimal Est. Tax
                   </div>
                   <div className="text-xl font-bold tabular-nums text-white">
@@ -382,7 +382,7 @@ export const SellSimulator: React.FC<Props> = ({
                 {plan.optimalSplit.allocations.map((alloc) => (
                   <div
                     key={alloc.accountId}
-                    className="rounded-lg border border-slate-800 bg-slate-950/80 px-3.5 py-2.5"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-white">{alloc.accountName}</span>
@@ -390,14 +390,14 @@ export const SellSimulator: React.FC<Props> = ({
                         Sell {formatShares(alloc.sharesToSell)} sh
                       </span>
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-xs text-slate-400 tabular-nums">
+                    <div className="mt-1.5 flex items-center justify-between text-xs text-zinc-400 tabular-nums">
                       <span>
                         LT: <strong className="text-emerald-400">{formatShares(alloc.longTermShares)}</strong> · ST:{' '}
                         <strong className="text-amber-400">{formatShares(alloc.shortTermShares)}</strong>
                       </span>
                       <span>
                         Est. Tax:{' '}
-                        <strong className="text-slate-200">
+                        <strong className="text-zinc-200">
                           {formatCurrency(alloc.estimatedTax)}
                         </strong>
                       </span>
@@ -416,11 +416,11 @@ export const SellSimulator: React.FC<Props> = ({
 
           {/* Side-by-Side Single-Account Comparison Cards */}
           <div>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-400">
               Account-by-Account Comparison ({plan.perAccount.length})
             </h3>
             {plan.perAccount.length === 0 ? (
-              <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 text-center text-sm text-slate-400">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 text-center text-sm text-zinc-400">
                 No taxable accounts hold {plan.symbol}. Check &ldquo;Include IRA accounts&rdquo; above to
                 inspect IRA holdings.
               </div>
@@ -433,8 +433,8 @@ export const SellSimulator: React.FC<Props> = ({
                       key={sim.accountId}
                       className={`rounded-xl border p-5 transition ${
                         isBest
-                          ? 'border-emerald-500/50 bg-slate-900/90 shadow-lg shadow-emerald-950/20'
-                          : 'border-slate-800 bg-slate-900/50'
+                          ? 'border-emerald-500/50 bg-zinc-900/90 shadow-lg shadow-emerald-950/20'
+                          : 'border-zinc-800 bg-zinc-900/50'
                       }`}
                     >
                       {/* Header */}
@@ -451,9 +451,9 @@ export const SellSimulator: React.FC<Props> = ({
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-xs text-slate-400">
+                          <div className="mt-0.5 text-xs text-zinc-400">
                             {accountTypeLabel(sim.accountType)} · {sim.lotMethod} · Available:{' '}
-                            <strong className="text-slate-200">
+                            <strong className="text-zinc-200">
                               {formatShares(sim.availableShares)} sh
                             </strong>
                             {!sim.canFillFull && (
@@ -466,7 +466,7 @@ export const SellSimulator: React.FC<Props> = ({
                         </div>
 
                         <div className="text-right">
-                          <div className="text-[11px] uppercase text-slate-400">Est. Tax</div>
+                          <div className="text-[11px] uppercase text-zinc-400">Est. Tax</div>
                           <div
                             className={`text-xl font-bold tabular-nums ${
                               sim.estimatedTax <= 0 ? 'text-emerald-400' : 'text-white'
@@ -475,7 +475,7 @@ export const SellSimulator: React.FC<Props> = ({
                             {formatCurrency(sim.estimatedTax)}
                           </div>
                           {sim.totalGainLoss > 0 && sim.accountType === 'taxable' && (
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-zinc-400">
                               Eff. rate: {formatPercent(sim.effectiveTaxRateOnGain)}
                             </div>
                           )}
@@ -483,27 +483,27 @@ export const SellSimulator: React.FC<Props> = ({
                       </div>
 
                       {/* ST vs LT Breakdown Strip */}
-                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs">
+                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 text-xs">
                         <div>
-                          <div className="text-slate-400">Long-Term Sold</div>
+                          <div className="text-zinc-400">Long-Term Sold</div>
                           <div className="mt-0.5 font-semibold tabular-nums text-emerald-400">
                             {formatShares(sim.longTermShares)} sh
                           </div>
-                          <div className="text-[11px] tabular-nums text-slate-400">
+                          <div className="text-[11px] tabular-nums text-zinc-400">
                             P/L: {formatCurrency(sim.longTermGainLoss, true)}
                           </div>
                         </div>
                         <div>
-                          <div className="text-slate-400">Short-Term Sold</div>
+                          <div className="text-zinc-400">Short-Term Sold</div>
                           <div className="mt-0.5 font-semibold tabular-nums text-amber-400">
                             {formatShares(sim.shortTermShares)} sh
                           </div>
-                          <div className="text-[11px] tabular-nums text-slate-400">
+                          <div className="text-[11px] tabular-nums text-zinc-400">
                             P/L: {formatCurrency(sim.shortTermGainLoss, true)}
                           </div>
                         </div>
                         <div>
-                          <div className="text-slate-400">Net Gain/Loss</div>
+                          <div className="text-zinc-400">Net Gain/Loss</div>
                           <div
                             className={`mt-0.5 font-semibold tabular-nums ${
                               sim.totalGainLoss >= 0 ? 'text-emerald-300' : 'text-rose-400'
@@ -511,7 +511,7 @@ export const SellSimulator: React.FC<Props> = ({
                           >
                             {formatCurrency(sim.totalGainLoss, true)}
                           </div>
-                          <div className="text-[11px] tabular-nums text-slate-400">
+                          <div className="text-[11px] tabular-nums text-zinc-400">
                             Proceeds: {formatCurrency(sim.totalProceeds)}
                           </div>
                         </div>
@@ -575,12 +575,12 @@ export const SellSimulator: React.FC<Props> = ({
 
                       {/* Lot-by-Lot FIFO Consumption Table */}
                       <div className="mt-4">
-                        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                           Lots Consumed ({sim.lotMethod} order)
                         </div>
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="border-b border-slate-800 text-[10px] uppercase text-slate-500">
+                            <thead className="border-b border-zinc-800 text-[10px] uppercase text-zinc-500">
                               <tr>
                                 <th className="py-1 pr-2">Acquired</th>
                                 <th className="py-1 pr-2">Source</th>
@@ -590,13 +590,13 @@ export const SellSimulator: React.FC<Props> = ({
                                 <th className="py-1 text-right">Gain/Loss</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-800/50">
+                            <tbody className="divide-y divide-zinc-800/50">
                               {sim.lotsUsed.map((u) => (
-                                <tr key={u.lot.lotId} className="text-slate-300">
+                                <tr key={u.lot.lotId} className="text-zinc-300">
                                   <td className="py-1.5 pr-2 font-mono">
                                     {u.lot.acquiredDate}
                                   </td>
-                                  <td className="py-1.5 pr-2 text-[11px] text-slate-400">
+                                  <td className="py-1.5 pr-2 text-[11px] text-zinc-400">
                                     {txTypeLabel(u.lot.sourceType)}
                                   </td>
                                   <td className="py-1.5 pr-2 text-right tabular-nums font-medium text-white">

@@ -235,7 +235,7 @@ export const LedgerManager: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
         {(
           [
             ['transactions', 'Transactions & Assignments', ArrowRightLeft, equityTransactions.length],
@@ -251,12 +251,12 @@ export const LedgerManager: React.FC<Props> = ({
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
               subTab === key
                 ? 'bg-emerald-600/20 text-emerald-300 ring-1 ring-emerald-500/40'
-                : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
             {label}
-            <span className="rounded-full bg-slate-950/70 px-1.5 py-0.5 text-[10px] tabular-nums">
+            <span className="rounded-full bg-zinc-950/70 px-1.5 py-0.5 text-[10px] tabular-nums">
               {count}
             </span>
           </button>
@@ -268,23 +268,23 @@ export const LedgerManager: React.FC<Props> = ({
         <div className="space-y-6">
           <form
             onSubmit={handleCreateTx}
-            className="rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5"
           >
             <h3 className="text-sm font-semibold text-white">
               Add Transaction, Opening Lot, or Option Assignment
             </h3>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-zinc-400">
               Record regular buys/sells, Transfer-In opening lots, or Short Put / Covered Call
               assignments with automatic IRS option-premium basis adjustments.
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Account</label>
+                <label className="mb-1 block text-xs text-zinc-400">Account</label>
                 <select
                   value={effectiveTxAccountId}
                   onChange={(e) => setTxAccountId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 >
                   {ledger.accounts.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -295,11 +295,11 @@ export const LedgerManager: React.FC<Props> = ({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Transaction Type</label>
+                <label className="mb-1 block text-xs text-zinc-400">Transaction Type</label>
                 <select
                   value={txType}
                   onChange={(e) => setTxType(e.target.value as TransactionType)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 >
                   <option value="BUY">Buy Stock / ETF</option>
                   <option value="SELL">Sell Stock / ETF</option>
@@ -312,7 +312,7 @@ export const LedgerManager: React.FC<Props> = ({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs text-zinc-400">
                   {isOptionEvent ? 'Assignment / Exercise Date' : 'Trade / Acquired Date'}
                 </label>
                 <input
@@ -320,24 +320,24 @@ export const LedgerManager: React.FC<Props> = ({
                   required
                   value={txDate}
                   onChange={(e) => setTxDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Ticker Symbol</label>
+                <label className="mb-1 block text-xs text-zinc-400">Ticker Symbol</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. NVDA"
                   value={txSymbol}
                   onChange={(e) => setTxSymbol(e.target.value.toUpperCase())}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm uppercase text-white placeholder-slate-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm uppercase text-white placeholder-zinc-600"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs text-zinc-400">
                   Shares {isOptionEvent ? '(e.g. 100 per contract)' : ''}
                 </label>
                 <input
@@ -347,12 +347,12 @@ export const LedgerManager: React.FC<Props> = ({
                   required
                   value={txQty}
                   onChange={(e) => setTxQty(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm tabular-nums text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-white"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs text-zinc-400">
                   {isOptionEvent ? 'Option Strike Price ($/sh)' : 'Price per Share ($)'}
                 </label>
                 <input
@@ -363,7 +363,7 @@ export const LedgerManager: React.FC<Props> = ({
                   placeholder="0.00"
                   value={txPrice}
                   onChange={(e) => setTxPrice(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm tabular-nums text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-white"
                 />
               </div>
 
@@ -378,31 +378,31 @@ export const LedgerManager: React.FC<Props> = ({
                     min="0"
                     value={txPremium}
                     onChange={(e) => setTxPremium(e.target.value)}
-                    className="w-full rounded-lg border border-emerald-700/70 bg-slate-950 px-3 py-2 text-sm tabular-nums text-emerald-200"
+                    className="w-full rounded-lg border border-emerald-700/70 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-emerald-200"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1 block text-xs text-slate-400">Total Fees ($)</label>
+                  <label className="mb-1 block text-xs text-zinc-400">Total Fees ($)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={txFees}
                     onChange={(e) => setTxFees(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm tabular-nums text-white"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm tabular-nums text-white"
                   />
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Notes (optional)</label>
+                <label className="mb-1 block text-xs text-zinc-400">Notes (optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Wheel put assigned"
                   value={txNotes}
                   onChange={(e) => setTxNotes(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-600"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder-zinc-600"
                 />
               </div>
             </div>
@@ -470,7 +470,7 @@ export const LedgerManager: React.FC<Props> = ({
           </form>
 
           {/* Transaction History Table */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-white">
                 Equity &amp; Assignment History ({equityTransactions.length})
@@ -481,12 +481,12 @@ export const LedgerManager: React.FC<Props> = ({
                   placeholder="Filter ticker..."
                   value={txFilterSymbol}
                   onChange={(e) => setTxFilterSymbol(e.target.value)}
-                  className="w-36 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                  className="w-36 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
                 />
                 <select
                   value={txFilterAccount}
                   onChange={(e) => setTxFilterAccount(e.target.value)}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
                 >
                   <option value="ALL">All Accounts</option>
                   {ledger.accounts.map((a) => (
@@ -500,7 +500,7 @@ export const LedgerManager: React.FC<Props> = ({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-500">
+                <thead className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
                   <tr>
                     <th className="py-2 pr-3">Date</th>
                     <th className="py-2 pr-3">Account</th>
@@ -513,11 +513,11 @@ export const LedgerManager: React.FC<Props> = ({
                     <th className="py-2 text-right">Delete</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-zinc-800/60">
                   {equityTransactions.map((tx) => (
-                    <tr key={tx.id} className="text-slate-300 hover:bg-slate-800/30">
+                    <tr key={tx.id} className="text-zinc-300 hover:bg-zinc-800/30">
                       <td className="py-2 pr-3 font-mono">{tx.date}</td>
-                      <td className="py-2 pr-3 text-slate-400">
+                      <td className="py-2 pr-3 text-zinc-400">
                         {accountsById.get(tx.accountId)?.name ?? tx.accountId}
                       </td>
                       <td className="py-2 pr-3 font-bold text-white">{tx.symbol}</td>
@@ -544,14 +544,14 @@ export const LedgerManager: React.FC<Props> = ({
                       <td className="py-2 pr-3 text-right tabular-nums text-sky-300">
                         {tx.optionPremium ? formatCurrency(tx.optionPremium) : '—'}
                       </td>
-                      <td className="max-w-[240px] truncate py-2 pr-3 text-slate-500">
+                      <td className="max-w-[240px] truncate py-2 pr-3 text-zinc-500">
                         {tx.notes ?? '—'}
                       </td>
                       <td className="py-2 text-right">
                         <button
                           type="button"
                           onClick={() => onDeleteTransaction(tx.id)}
-                          className="rounded p-1 text-slate-500 hover:bg-rose-950/60 hover:text-rose-400"
+                          className="rounded p-1 text-zinc-500 hover:bg-rose-950/60 hover:text-rose-400"
                           title="Delete transaction"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -561,7 +561,7 @@ export const LedgerManager: React.FC<Props> = ({
                   ))}
                   {equityTransactions.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-slate-500">
+                      <td colSpan={9} className="py-8 text-center text-zinc-500">
                         No transactions yet. Import Webull CSVs or add a trade above.
                       </td>
                     </tr>
@@ -575,11 +575,11 @@ export const LedgerManager: React.FC<Props> = ({
 
       {/* SUBTAB 2: Options Ledger with 1-Click Assignment Conversion */}
       {subTab === 'options' && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
           <h3 className="text-sm font-semibold text-white">
             Imported Option Trades — 1-Click Assignment / Exercise Helper
           </h3>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-zinc-400">
             Webull&apos;s CSV records option fills separately from share delivery on assignment.
             When a short put or covered call gets assigned, click{' '}
             <strong className="text-emerald-300">Record Assignment</strong> below to automatically
@@ -588,7 +588,7 @@ export const LedgerManager: React.FC<Props> = ({
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-500">
+              <thead className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
                 <tr>
                   <th className="py-2 pr-3">Fill Date</th>
                   <th className="py-2 pr-3">Account</th>
@@ -601,14 +601,14 @@ export const LedgerManager: React.FC<Props> = ({
                   <th className="py-2 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-zinc-800/60">
                 {optionTransactions.map((opt) => {
                   const alreadyLinked = linkedOptionIds.has(opt.id);
                   const d = opt.optionDetails;
                   return (
-                    <tr key={opt.id} className="text-slate-300">
+                    <tr key={opt.id} className="text-zinc-300">
                       <td className="py-2.5 pr-3 font-mono">{opt.date}</td>
-                      <td className="py-2.5 pr-3 text-slate-400">
+                      <td className="py-2.5 pr-3 text-zinc-400">
                         {accountsById.get(opt.accountId)?.name ?? opt.accountId}
                       </td>
                       <td className="py-2.5 pr-3 font-mono font-semibold text-white">
@@ -655,7 +655,7 @@ export const LedgerManager: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteTransaction(opt.id)}
-                            className="rounded p-1 text-slate-500 hover:text-rose-400"
+                            className="rounded p-1 text-zinc-500 hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -666,7 +666,7 @@ export const LedgerManager: React.FC<Props> = ({
                 })}
                 {optionTransactions.length === 0 && (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-slate-500">
+                    <td colSpan={9} className="py-8 text-center text-zinc-500">
                       No option trades imported yet. You can also record assignments directly in the
                       Transactions tab.
                     </td>
@@ -681,11 +681,11 @@ export const LedgerManager: React.FC<Props> = ({
       {/* SUBTAB 3: Stock Splits */}
       {subTab === 'splits' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
             <h3 className="text-sm font-semibold text-white">
               One-Click Popular Stock Splits (2020–2026)
             </h3>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-zinc-400">
               Splits automatically scale shares &amp; per-share cost basis for lots bought BEFORE
               the split date across all accounts while preserving original acquisition dates.
             </p>
@@ -712,7 +712,7 @@ export const LedgerManager: React.FC<Props> = ({
                     className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                       exists
                         ? 'border-emerald-800/60 bg-emerald-950/30 text-emerald-400 opacity-70'
-                        : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-violet-500 hover:text-violet-200'
+                        : 'border-zinc-700 bg-zinc-950 text-zinc-200 hover:border-violet-500 hover:text-violet-200'
                     }`}
                   >
                     {preset.label} {exists ? '✓' : '+'}
@@ -724,33 +724,33 @@ export const LedgerManager: React.FC<Props> = ({
 
           <form
             onSubmit={handleCreateSplit}
-            className="rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5"
           >
             <h3 className="text-sm font-semibold text-white">Add Custom Forward / Reverse Split</h3>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-5">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Ticker</label>
+                <label className="mb-1 block text-xs text-zinc-400">Ticker</label>
                 <input
                   type="text"
                   required
                   placeholder="NVDA"
                   value={splitSymbol}
                   onChange={(e) => setSplitSymbol(e.target.value.toUpperCase())}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm uppercase text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm uppercase text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Effective Date</label>
+                <label className="mb-1 block text-xs text-zinc-400">Effective Date</label>
                 <input
                   type="date"
                   required
                   value={splitDate}
                   onChange={(e) => setSplitDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">New Shares (Numerator)</label>
+                <label className="mb-1 block text-xs text-zinc-400">New Shares (Numerator)</label>
                 <input
                   type="number"
                   min="1"
@@ -758,11 +758,11 @@ export const LedgerManager: React.FC<Props> = ({
                   required
                   value={splitNum}
                   onChange={(e) => setSplitNum(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs text-zinc-400">
                   Old Shares (Denominator)
                 </label>
                 <input
@@ -772,7 +772,7 @@ export const LedgerManager: React.FC<Props> = ({
                   required
                   value={splitDen}
                   onChange={(e) => setSplitDen(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div className="flex items-end">
@@ -786,16 +786,16 @@ export const LedgerManager: React.FC<Props> = ({
             </div>
           </form>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4">
             <h3 className="mb-3 text-sm font-semibold text-white">
               Active Stock Splits ({ledger.splits.length})
             </h3>
             {ledger.splits.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-500">
+              <div className="py-6 text-center text-xs text-zinc-500">
                 No splits added yet. Click any preset above or add a custom split.
               </div>
             ) : (
-              <div className="divide-y divide-slate-800/70">
+              <div className="divide-y divide-zinc-800/70">
                 {ledger.splits
                   .slice()
                   .sort((a, b) => b.date.localeCompare(a.date))
@@ -809,15 +809,15 @@ export const LedgerManager: React.FC<Props> = ({
                         <span className="rounded bg-violet-500/20 px-2 py-0.5 text-xs font-semibold text-violet-300">
                           {s.numerator}:{s.denominator}
                         </span>
-                        <span className="font-mono text-xs text-slate-400">{s.date}</span>
+                        <span className="font-mono text-xs text-zinc-400">{s.date}</span>
                         {s.notes && (
-                          <span className="text-xs text-slate-500">{s.notes}</span>
+                          <span className="text-xs text-zinc-500">{s.notes}</span>
                         )}
                       </div>
                       <button
                         type="button"
                         onClick={() => onDeleteSplit(s.id)}
-                        className="rounded p-1 text-slate-500 hover:text-rose-400"
+                        className="rounded p-1 text-zinc-500 hover:text-rose-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -834,27 +834,27 @@ export const LedgerManager: React.FC<Props> = ({
         <div className="space-y-6">
           <form
             onSubmit={handleCreateAccount}
-            className="rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5"
           >
             <h3 className="text-sm font-semibold text-white">Add Webull Brokerage Account</h3>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Account Name</label>
+                <label className="mb-1 block text-xs text-zinc-400">Account Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Webull Individual #3"
                   value={accName}
                   onChange={(e) => setAccName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Tax Type</label>
+                <label className="mb-1 block text-xs text-zinc-400">Tax Type</label>
                 <select
                   value={accType}
                   onChange={(e) => setAccType(e.target.value as AccountType)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 >
                   <option value="taxable">Taxable Brokerage</option>
                   <option value="ira">Traditional IRA</option>
@@ -862,11 +862,11 @@ export const LedgerManager: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Tax-Lot Method</label>
+                <label className="mb-1 block text-xs text-zinc-400">Tax-Lot Method</label>
                 <select
                   value={accMethod}
                   onChange={(e) => setAccMethod(e.target.value as LotMethod)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
                 >
                   <option value="FIFO">FIFO (Webull Default)</option>
                   <option value="LIFO">LIFO</option>
@@ -893,12 +893,12 @@ export const LedgerManager: React.FC<Props> = ({
               return (
                 <div
                   key={acc.id}
-                  className="rounded-xl border border-slate-800 bg-slate-900/60 p-4"
+                  className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="font-semibold text-white">{acc.name}</div>
-                      <div className="mt-0.5 text-xs text-slate-400">
+                      <div className="mt-0.5 text-xs text-zinc-400">
                         {accountTypeLabel(acc.accountType)} · {txCount} transactions
                       </div>
                     </div>
@@ -911,7 +911,7 @@ export const LedgerManager: React.FC<Props> = ({
                             lotMethod: e.target.value as LotMethod,
                           })
                         }
-                        className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
+                        className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-200"
                       >
                         <option value="FIFO">FIFO</option>
                         <option value="LIFO">LIFO</option>
@@ -922,7 +922,7 @@ export const LedgerManager: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => onDeleteAccount(acc.id)}
-                          className="rounded p-1 text-slate-500 hover:text-rose-400"
+                          className="rounded p-1 text-zinc-500 hover:text-rose-400"
                           title="Delete account"
                         >
                           <Trash2 className="h-4 w-4" />

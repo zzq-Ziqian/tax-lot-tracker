@@ -1,17 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowRight,
   ChevronDown,
   ChevronRight,
   Clock,
   RefreshCw,
   Search,
-  Sparkles,
 } from 'lucide-react';
-import type { Account, LedgerData, PortfolioSnapshot } from '../types/ledger';
+import type { LedgerData, PortfolioSnapshot } from '../types/ledger';
 import {
-  accountTypeLabel,
   formatCurrency,
   formatPercent,
   formatShares,
@@ -42,12 +38,7 @@ export const PositionsDashboard: React.FC<Props> = ({
   const [expandedTickers, setExpandedTickers] = useState<Record<string, boolean>>({});
   const [editingPriceSym, setEditingPriceSym] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState('');
-
-  const accountsById = useMemo(() => {
-    const map = new Map<string, Account>();
-    for (const a of ledger.accounts) map.set(a.id, a);
-    return map;
-  }, [ledger.accounts]);
+  const [showAnomalies, setShowAnomalies] = useState(false);
 
   const filteredTickers = useMemo(() => {
     const q = search.trim().toUpperCase();
@@ -113,22 +104,18 @@ export const PositionsDashboard: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Total Tracked Value
-          </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+      {/* Clean 4-Metric Summary Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+          <div className="text-xs text-zinc-400">Portfolio Value</div>
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.totalMarketValue)}
           </div>
-          <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
-            <span>Basis: {formatCurrency(snapshot.totals.totalCostBasis)}</span>
+          <div className="mt-1 text-xs tabular-nums text-zinc-500">
+            Basis {formatCurrency(snapshot.totals.totalCostBasis)}{' '}
             <span
               className={
-                snapshot.totals.totalUnrealized >= 0
-                  ? 'text-emerald-400'
-                  : 'text-rose-400'
+                snapshot.totals.totalUnrealized >= 0 ? 'text-emerald-400' : 'text-rose-400'
               }
             >
               ({formatCurrency(snapshot.totals.totalUnrealized, true)})
@@ -136,265 +123,193 @@ export const PositionsDashboard: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/20 p-4">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-emerald-400">
-            <span>Long-Term Bucket (&gt;1 yr)</span>
-            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold">
-              {formatPercent(ltSharePct)}
-            </span>
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+          <div className="flex items-center justify-between text-xs text-zinc-400">
+            <span>Long-Term (&gt;1 yr)</span>
+            <span className="tabular-nums text-emerald-400">{formatPercent(ltSharePct)}</span>
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-emerald-300">
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.longTermValue)}
           </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Unrealized:{' '}
+          <div className="mt-1 text-xs tabular-nums text-zinc-500">
+            P/L{' '}
             <span
               className={
-                snapshot.totals.longTermUnrealized >= 0
-                  ? 'text-emerald-400 font-medium'
-                  : 'text-rose-400 font-medium'
+                snapshot.totals.longTermUnrealized >= 0 ? 'text-emerald-400' : 'text-rose-400'
               }
             >
               {formatCurrency(snapshot.totals.longTermUnrealized, true)}
-            </span>{' '}
-            · Est. {Math.round(ledger.taxRates.longTermRate * 100)}% rate
+            </span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-900/60 bg-amber-950/20 p-4">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-amber-400">
-            <span>Short-Term Bucket (≤1 yr)</span>
-            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold">
-              {formatPercent(1 - ltSharePct)}
-            </span>
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+          <div className="flex items-center justify-between text-xs text-zinc-400">
+            <span>Short-Term (≤1 yr)</span>
+            <span className="tabular-nums text-amber-400">{formatPercent(1 - ltSharePct)}</span>
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-amber-300">
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.shortTermValue)}
           </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Unrealized:{' '}
+          <div className="mt-1 text-xs tabular-nums text-zinc-500">
+            P/L{' '}
             <span
               className={
-                snapshot.totals.shortTermUnrealized >= 0
-                  ? 'text-amber-300 font-medium'
-                  : 'text-rose-400 font-medium'
+                snapshot.totals.shortTermUnrealized >= 0 ? 'text-amber-300' : 'text-rose-400'
               }
             >
               {formatCurrency(snapshot.totals.shortTermUnrealized, true)}
-            </span>{' '}
-            · Est. {Math.round(ledger.taxRates.shortTermRate * 100)}% rate
+            </span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-sky-900/60 bg-sky-950/20 p-4">
-          <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-sky-400">
-            <Clock className="h-3.5 w-3.5" />
-            <span>Turning Long-Term ≤60d</span>
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
+          <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+            <Clock className="h-3.5 w-3.5 text-sky-400" />
+            <span>Turning LT ≤60d</span>
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-sky-300">
+          <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {snapshot.upcomingLongTermLots.length}{' '}
-            <span className="text-sm font-normal text-slate-400">
+            <span className="text-sm font-normal text-zinc-500">
               {snapshot.upcomingLongTermLots.length === 1 ? 'lot' : 'lots'}
             </span>
           </div>
-          <div className="mt-1 text-xs text-slate-400">
-            {snapshot.upcomingLongTermLots[0] ? (
-              <>
-                Next: <span className="font-medium text-sky-300">{snapshot.upcomingLongTermLots[0].symbol}</span>{' '}
-                in {snapshot.upcomingLongTermLots[0].daysUntilLongTerm}d ({snapshot.upcomingLongTermLots[0].longTermDate})
-              </>
-            ) : (
-              'No lots converting in the next 60 days'
-            )}
+          <div className="mt-1 truncate text-xs text-zinc-500">
+            {snapshot.upcomingLongTermLots[0]
+              ? `Next: ${snapshot.upcomingLongTermLots[0].symbol} in ${snapshot.upcomingLongTermLots[0].daysUntilLongTerm}d`
+              : 'None within 60 days'}
           </div>
         </div>
       </div>
 
-      {/* Missing Lot Anomaly Alerts */}
-      {snapshot.anomalies.length > 0 && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/30 p-4">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
-            <div className="space-y-1 text-sm">
-              <div className="font-semibold text-rose-300">
-                Missing Historical Cost-Basis Lots Detected ({snapshot.anomalies.length})
-              </div>
-              <p className="text-xs text-rose-200/80">
-                Some sell orders exceeded the open shares tracked in that account. This usually means
-                you need to import an older Webull CSV export or add a Transfer-In opening lot.
-              </p>
-              <ul className="mt-2 space-y-1 text-xs text-rose-200">
-                {snapshot.anomalies.slice(0, 5).map((a) => (
-                  <li key={a.id}>• {a.message}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Turning Long-Term Soon Strip */}
+      {/* Compact Upcoming Long-Term Strip */}
       {snapshot.upcomingLongTermLots.length > 0 && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-sky-300">
-            <Sparkles className="h-4 w-4" />
-            <span>Upcoming Long-Term Conversions (Next 60 Days)</span>
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-            {snapshot.upcomingLongTermLots.slice(0, 6).map((lot) => {
-              const acct = accountsById.get(lot.accountId);
-              const price = ledger.priceOverrides[lot.symbol];
-              const unreal =
-                price !== undefined
-                  ? lot.remainingQuantity * (price - lot.costBasisPerShare)
-                  : null;
-              const estTaxSave =
-                unreal !== null && unreal > 0 && acct?.accountType === 'taxable'
-                  ? unreal * (ledger.taxRates.shortTermRate - ledger.taxRates.longTermRate)
-                  : null;
-              return (
-                <div
-                  key={lot.lotId}
-                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-white">{lot.symbol}</span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-300">
-                        {formatShares(lot.remainingQuantity)} sh
-                      </span>
-                      <span className="text-xs text-slate-400">{acct?.name}</span>
-                    </div>
-                    <div className="mt-0.5 text-xs text-slate-400">
-                      Bought {lot.acquiredDate} → LT on{' '}
-                      <span className="font-medium text-sky-300">{lot.longTermDate}</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
-                      in {lot.daysUntilLongTerm}d
-                    </div>
-                    {estTaxSave !== null && estTaxSave > 1 && (
-                      <div className="mt-1 text-[11px] text-emerald-400">
-                        Save ~{formatCurrency(estTaxSave)}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/35 px-4 py-3 text-xs">
+          <span className="mr-1 font-medium text-zinc-400">Turning Long-Term soon:</span>
+          {snapshot.upcomingLongTermLots.slice(0, 6).map((lot) => (
+            <span
+              key={lot.lotId}
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-zinc-300"
+            >
+              <strong className="text-white">{lot.symbol}</strong>
+              <span className="tabular-nums text-zinc-400">
+                {formatShares(lot.remainingQuantity)} sh
+              </span>
+              <span className="text-sky-400">in {lot.daysUntilLongTerm}d</span>
+              <span className="text-zinc-500">({lot.longTermDate})</span>
+            </span>
+          ))}
         </div>
       )}
 
-      {/* Toolbar */}
+      {/* Minimal Filter Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter ticker (e.g. NVDA)..."
-              className="w-56 rounded-lg border border-slate-800 bg-slate-900 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              placeholder="Filter ticker…"
+              className="w-48 rounded-lg border border-zinc-800 bg-zinc-900/70 py-1.5 pl-8 pr-3 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
             />
           </div>
 
           <select
             value={accountFilter}
             onChange={(e) => setAccountFilter(e.target.value)}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
-            <option value="ALL">All Webull Accounts ({ledger.accounts.length})</option>
+            <option value="ALL">All Accounts ({ledger.accounts.length})</option>
             {ledger.accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
-                {acc.name} ({acc.lotMethod})
+                {acc.name}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
-          {quoteStatus && <span className="text-xs text-slate-400">{quoteStatus}</span>}
+        <div className="flex items-center gap-2.5">
+          {quoteStatus && <span className="text-xs text-zinc-500">{quoteStatus}</span>}
           <button
+            type="button"
             onClick={onRefreshQuotes}
             disabled={refreshingQuotes || snapshot.tickers.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
           >
-            <RefreshCw className={`h-4 w-4 ${refreshingQuotes ? 'animate-spin' : ''}`} />
-            {refreshingQuotes ? 'Fetching...' : 'Fetch Live Prices'}
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshingQuotes ? 'animate-spin' : ''}`} />
+            Refresh Prices
           </button>
         </div>
       </div>
 
-      {/* Positions Accordion Table */}
+      {/* Positions Table */}
       {filteredTickers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
-          <div className="text-base font-medium text-slate-300">No open positions found</div>
-          <p className="mt-1 text-sm text-slate-500">
-            Import your Webull Export Orders CSVs or add transactions in the Ledger tab to see your
-            Long-Term vs Short-Term tax lots.
-          </p>
+        <div className="rounded-xl border border-dashed border-zinc-800 p-12 text-center text-sm text-zinc-500">
+          No open positions found. Click <strong className="text-zinc-300">Sync Webull</strong> in
+          the top bar to fetch your accounts and lots.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60">
+        <div className="overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900/40">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-800 bg-slate-950/70 text-xs uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-zinc-800/80 text-xs font-medium text-zinc-500">
                 <tr>
                   <th className="px-4 py-3">Ticker</th>
-                  <th className="px-4 py-3 text-right">Total Shares</th>
-                  <th className="px-4 py-3">Long-Term vs Short-Term Bucket</th>
+                  <th className="px-4 py-3 text-right">Shares</th>
+                  <th className="px-4 py-3">Long-Term / Short-Term</th>
                   <th className="px-4 py-3 text-right">Avg Basis</th>
-                  <th className="px-4 py-3 text-right">Price (click to edit)</th>
+                  <th className="px-4 py-3 text-right">Price</th>
                   <th className="px-4 py-3 text-right">Unrealized P/L</th>
-                  <th className="px-4 py-3 text-right">Next LT Flip</th>
-                  <th className="px-4 py-3 text-right">Action</th>
+                  <th className="px-4 py-3 text-right">Next LT</th>
+                  <th className="px-4 py-3 text-right" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-zinc-800/60">
                 {filteredTickers.map((t) => {
                   const isOpen = !!expandedTickers[t.symbol];
-                  const ltPct =
-                    t.totalShares > 0 ? (t.longTermShares / t.totalShares) * 100 : 0;
+                  const ltPct = t.totalShares > 0 ? (t.longTermShares / t.totalShares) * 100 : 0;
 
                   return (
                     <React.Fragment key={t.symbol}>
                       <tr
                         onClick={() => toggleTicker(t.symbol)}
-                        className="cursor-pointer transition hover:bg-slate-800/40"
+                        className="cursor-pointer transition hover:bg-zinc-800/40"
                       >
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-2">
                             {isOpen ? (
-                              <ChevronDown className="h-4 w-4 text-slate-400" />
+                              <ChevronDown className="h-4 w-4 text-zinc-500" />
                             ) : (
-                              <ChevronRight className="h-4 w-4 text-slate-400" />
+                              <ChevronRight className="h-4 w-4 text-zinc-500" />
                             )}
                             <div>
-                              <div className="font-bold text-white">{t.symbol}</div>
-                              <div className="text-[11px] text-slate-500">
-                                {t.byAccount.length}{' '}
-                                {t.byAccount.length === 1 ? 'account' : 'accounts'}
-                              </div>
+                              <div className="font-semibold text-white">{t.symbol}</div>
+                              {t.byAccount.length > 1 && (
+                                <div className="text-[11px] text-zinc-500">
+                                  {t.byAccount.length} accounts
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-right font-medium tabular-nums text-slate-100">
+
+                        <td className="px-4 py-3.5 text-right font-medium tabular-nums text-zinc-100">
                           {formatShares(t.totalShares)}
                         </td>
+
                         <td className="px-4 py-3.5">
-                          <div className="w-56">
+                          <div className="w-48">
                             <div className="mb-1 flex justify-between text-xs tabular-nums">
-                              <span className="font-medium text-emerald-400">
-                                LT: {formatShares(t.longTermShares)}
+                              <span className="text-emerald-400">
+                                LT {formatShares(t.longTermShares)}
                               </span>
-                              <span className="font-medium text-amber-400">
-                                ST: {formatShares(t.shortTermShares)}
+                              <span className="text-amber-400">
+                                ST {formatShares(t.shortTermShares)}
                               </span>
                             </div>
-                            <div className="flex h-2 overflow-hidden rounded-full bg-amber-500/30">
+                            <div className="flex h-1.5 overflow-hidden rounded-full bg-amber-500/25">
                               <div
                                 className="bg-emerald-500 transition-all"
                                 style={{ width: `${ltPct}%` }}
@@ -402,9 +317,11 @@ export const PositionsDashboard: React.FC<Props> = ({
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-slate-300">
+
+                        <td className="px-4 py-3.5 text-right tabular-nums text-zinc-400">
                           {formatCurrency(t.avgCostBasis)}
                         </td>
+
                         <td
                           className="px-4 py-3.5 text-right tabular-nums"
                           onClick={(e) => e.stopPropagation()}
@@ -421,24 +338,25 @@ export const PositionsDashboard: React.FC<Props> = ({
                                 if (e.key === 'Enter') commitPriceEdit(t.symbol);
                                 if (e.key === 'Escape') setEditingPriceSym(null);
                               }}
-                              className="w-24 rounded border border-emerald-500 bg-slate-950 px-2 py-1 text-right text-sm text-white focus:outline-none"
+                              className="w-24 rounded border border-zinc-600 bg-zinc-950 px-2 py-0.5 text-right text-sm text-white focus:outline-none"
                             />
                           ) : (
                             <button
+                              type="button"
                               onClick={() => {
                                 setEditingPriceSym(t.symbol);
                                 setPriceDraft(
                                   t.currentPrice !== null ? String(t.currentPrice) : '',
                                 );
                               }}
-                              className="rounded px-2 py-0.5 text-slate-200 underline decoration-slate-600 decoration-dashed underline-offset-4 hover:bg-slate-800 hover:text-white"
+                              title="Click to edit price"
+                              className="text-zinc-200 underline decoration-zinc-700 decoration-dashed underline-offset-4 hover:text-white"
                             >
-                              {t.currentPrice !== null
-                                ? formatCurrency(t.currentPrice)
-                                : 'Set price'}
+                              {t.currentPrice !== null ? formatCurrency(t.currentPrice) : 'Set'}
                             </button>
                           )}
                         </td>
+
                         <td className="px-4 py-3.5 text-right tabular-nums">
                           {t.unrealizedGainLoss !== null ? (
                             <span
@@ -451,89 +369,82 @@ export const PositionsDashboard: React.FC<Props> = ({
                               {formatCurrency(t.unrealizedGainLoss, true)}
                             </span>
                           ) : (
-                            <span className="text-slate-500">—</span>
+                            <span className="text-zinc-600">—</span>
                           )}
                         </td>
+
                         <td className="px-4 py-3.5 text-right text-xs tabular-nums">
                           {t.nextLongTermDate ? (
-                            <div>
-                              <span className="font-medium text-sky-300">
-                                {t.nextLongTermDays}d
-                              </span>
-                              <div className="text-[11px] text-slate-500">
-                                {formatShares(t.nextLongTermShares)} sh · {t.nextLongTermDate}
-                              </div>
-                            </div>
+                            <span className="text-sky-400">{t.nextLongTermDays}d</span>
                           ) : (
-                            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-emerald-400">
-                              100% LT
-                            </span>
+                            <span className="text-emerald-400">100% LT</span>
                           )}
                         </td>
+
                         <td
                           className="px-4 py-3.5 text-right"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button
+                            type="button"
                             onClick={() => onJumpToSimulator(t.symbol)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-600/35"
+                            className="rounded-md border border-zinc-700/80 px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
                           >
-                            Plan Sale
-                            <ArrowRight className="h-3.5 w-3.5" />
+                            Simulate
                           </button>
                         </td>
                       </tr>
 
-                      {/* Expanded Account & Tax Lot Breakdown */}
+                      {/* Flat Expanded Lot Breakdown */}
                       {isOpen && (
-                        <tr className="bg-slate-950/60">
+                        <tr className="bg-zinc-950/70">
                           <td colSpan={8} className="px-6 py-4">
                             <div className="space-y-4">
                               {t.byAccount.map((acc) => (
-                                <div
-                                  key={acc.accountId}
-                                  className="rounded-lg border border-slate-800 bg-slate-900/70 p-3.5"
-                                >
-                                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                                <div key={acc.accountId}>
+                                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                                     <div className="flex items-center gap-2">
-                                      <span className="font-semibold text-white">
+                                      <span className="font-medium text-zinc-200">
                                         {acc.accountName}
                                       </span>
-                                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
-                                        {accountTypeLabel(acc.accountType)}
-                                      </span>
-                                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-400">
-                                        {acc.lotMethod}
-                                      </span>
+                                      <span className="text-zinc-500">{acc.lotMethod}</span>
                                     </div>
-                                    <div className="flex items-center gap-4 text-xs tabular-nums">
-                                      <span className="text-emerald-400">
-                                        Long-Term: <strong>{formatShares(acc.longTermShares)} sh</strong>
+                                    <div className="flex items-center gap-4 tabular-nums text-zinc-400">
+                                      <span>
+                                        LT:{' '}
+                                        <strong className="text-emerald-400">
+                                          {formatShares(acc.longTermShares)}
+                                        </strong>
                                       </span>
-                                      <span className="text-amber-400">
-                                        Short-Term: <strong>{formatShares(acc.shortTermShares)} sh</strong>
-                                      </span>
-                                      <span className="text-slate-400">
-                                        Avg Basis: {formatCurrency(acc.avgCostBasis)}
+                                      <span>
+                                        ST:{' '}
+                                        <strong className="text-amber-400">
+                                          {formatShares(acc.shortTermShares)}
+                                        </strong>
                                       </span>
                                     </div>
                                   </div>
 
                                   <div className="overflow-x-auto">
                                     <table className="w-full text-left text-xs">
-                                      <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-500">
+                                      <thead className="border-b border-zinc-800/80 text-zinc-500">
                                         <tr>
-                                          <th className="py-1.5 pr-3">Acquired</th>
-                                          <th className="py-1.5 pr-3">Source</th>
-                                          <th className="py-1.5 pr-3 text-right">Open Qty</th>
-                                          <th className="py-1.5 pr-3 text-right">Adj. Basis/sh</th>
-                                          <th className="py-1.5 pr-3 text-right">Total Basis</th>
-                                          <th className="py-1.5 pr-3">Bucket</th>
-                                          <th className="py-1.5 pr-3 text-right">Long-Term Date</th>
-                                          <th className="py-1.5 text-right">Unrealized P/L</th>
+                                          <th className="py-1.5 pr-3 font-medium">Acquired</th>
+                                          <th className="py-1.5 pr-3 font-medium">Source</th>
+                                          <th className="py-1.5 pr-3 text-right font-medium">
+                                            Qty
+                                          </th>
+                                          <th className="py-1.5 pr-3 text-right font-medium">
+                                            Basis/sh
+                                          </th>
+                                          <th className="py-1.5 pr-3 font-medium">Term</th>
+                                          <th className="py-1.5 pr-3 text-right font-medium">
+                                            Long-Term Date
+                                          </th>
+                                          <th className="py-1.5 text-right font-medium">P/L</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-slate-800/50">
+                                      <tbody className="divide-y divide-zinc-900">
                                         {acc.lots.map((lot) => {
                                           const lotUnreal =
                                             t.currentPrice !== null
@@ -541,50 +452,34 @@ export const PositionsDashboard: React.FC<Props> = ({
                                                 (t.currentPrice - lot.costBasisPerShare)
                                               : null;
                                           return (
-                                            <tr key={lot.lotId} className="text-slate-300">
-                                              <td className="py-2 pr-3 font-mono">
+                                            <tr key={lot.lotId} className="text-zinc-300">
+                                              <td className="py-2 pr-3 font-mono text-zinc-400">
                                                 {lot.acquiredDate}
                                               </td>
-                                              <td className="py-2 pr-3">
-                                                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
-                                                  {txTypeLabel(lot.sourceType)}
-                                                </span>
-                                                {lot.splitMultiplier !== 1 && (
-                                                  <span className="ml-1.5 rounded bg-violet-500/20 px-1.5 py-0.5 text-[10px] text-violet-300">
-                                                    {lot.splitMultiplier}x split
-                                                  </span>
-                                                )}
+                                              <td className="py-2 pr-3 text-zinc-400">
+                                                {txTypeLabel(lot.sourceType)}
                                               </td>
-                                              <td className="py-2 pr-3 text-right tabular-nums font-medium text-white">
+                                              <td className="py-2 pr-3 text-right tabular-nums text-white">
                                                 {formatShares(lot.remainingQuantity)}
                                               </td>
                                               <td className="py-2 pr-3 text-right tabular-nums">
                                                 {formatCurrency(lot.costBasisPerShare)}
                                               </td>
-                                              <td className="py-2 pr-3 text-right tabular-nums">
-                                                {formatCurrency(lot.totalCostBasis)}
-                                              </td>
                                               <td className="py-2 pr-3">
                                                 {lot.term === 'LONG' ? (
-                                                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                                                    LONG-TERM ({lot.daysHeld}d)
+                                                  <span className="text-emerald-400">
+                                                    LT · {lot.daysHeld}d
                                                   </span>
                                                 ) : (
-                                                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-                                                    SHORT-TERM ({lot.daysHeld}d)
+                                                  <span className="text-amber-400">
+                                                    ST · {lot.daysHeld}d
                                                   </span>
                                                 )}
                                               </td>
-                                              <td className="py-2 pr-3 text-right font-mono text-slate-400">
-                                                {lot.term === 'LONG' ? (
-                                                  <span className="text-emerald-400/80">
-                                                    Eligible ({lot.longTermDate})
-                                                  </span>
-                                                ) : (
-                                                  <span className="text-sky-300">
-                                                    {lot.longTermDate} ({lot.daysUntilLongTerm}d)
-                                                  </span>
-                                                )}
+                                              <td className="py-2 pr-3 text-right font-mono text-zinc-400">
+                                                {lot.term === 'LONG'
+                                                  ? lot.longTermDate
+                                                  : `${lot.longTermDate} (${lot.daysUntilLongTerm}d)`}
                                               </td>
                                               <td className="py-2 text-right tabular-nums">
                                                 {lotUnreal !== null ? (
@@ -619,6 +514,35 @@ export const PositionsDashboard: React.FC<Props> = ({
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Subtle Collapsible Historical Closed-Lot Notice */}
+      {snapshot.anomalies.length > 0 && (
+        <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 px-4 py-2.5 text-xs text-zinc-400">
+          <button
+            type="button"
+            onClick={() => setShowAnomalies((v) => !v)}
+            className="flex w-full items-center justify-between text-left hover:text-zinc-200"
+          >
+            <span>
+              {snapshot.anomalies.length} historical closed-lot{' '}
+              {snapshot.anomalies.length === 1 ? 'notice' : 'notices'} (pre-history sells; open
+              positions unaffected)
+            </span>
+            {showAnomalies ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5" />
+            )}
+          </button>
+          {showAnomalies && (
+            <ul className="mt-2.5 space-y-1 border-t border-zinc-800/80 pt-2.5 text-zinc-500">
+              {snapshot.anomalies.map((a) => (
+                <li key={a.id}>• {a.message}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>
