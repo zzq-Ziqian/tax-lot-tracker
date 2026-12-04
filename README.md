@@ -19,7 +19,7 @@ A 100% local, privacy-first multi-account Webull tax-lot tracker and **Pre-Sell 
 ## Running Locally
 
 ```bash
-cd ~/codespace/webull-tax-lot-tracker
+cd ~/codespace/tax-lot-tracker
 npm install
 npm run dev
 ```

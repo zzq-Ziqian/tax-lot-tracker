@@ -80,7 +80,7 @@ async function getOrRegisterClientId() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      client_name: 'webull-tax-lot-tracker',
+      client_name: 'tax-lot-tracker',
       redirect_uris: [REDIRECT_URI],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],
