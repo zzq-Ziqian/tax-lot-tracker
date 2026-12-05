@@ -1,3 +1,5 @@
+import type { Language } from '../i18n';
+
 export function formatCurrency(value: number, showSign = false): string {
   const abs = Math.abs(value);
   const formatted = abs.toLocaleString('en-US', {
@@ -25,7 +27,29 @@ export function formatPercent(ratio: number): string {
   return `${(ratio * 100).toFixed(1)}%`;
 }
 
-export function txTypeLabel(type: string): string {
+export function txTypeLabel(type: string, lang: Language = 'en'): string {
+  if (lang === 'zh') {
+    switch (type) {
+      case 'BUY':
+        return '买入';
+      case 'SELL':
+        return '卖出';
+      case 'PUT_ASSIGNED':
+        return '卖看跌被指派';
+      case 'CALL_ASSIGNED':
+        return '卖看涨被指派';
+      case 'CALL_EXERCISED':
+        return '买看涨行权';
+      case 'PUT_EXERCISED':
+        return '买看跌行权';
+      case 'TRANSFER_IN':
+        return '转入';
+      case 'OPTION_TRADE':
+        return '期权交易';
+      default:
+        return type;
+    }
+  }
   switch (type) {
     case 'BUY':
       return 'Buy';
@@ -48,7 +72,19 @@ export function txTypeLabel(type: string): string {
   }
 }
 
-export function accountTypeLabel(type: string): string {
+export function accountTypeLabel(type: string, lang: Language = 'en'): string {
+  if (lang === 'zh') {
+    switch (type) {
+      case 'taxable':
+        return '应税账户';
+      case 'ira':
+        return '传统 IRA';
+      case 'roth_ira':
+        return 'Roth IRA';
+      default:
+        return type;
+    }
+  }
   switch (type) {
     case 'taxable':
       return 'Taxable';

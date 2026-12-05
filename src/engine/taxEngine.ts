@@ -426,6 +426,7 @@ export function computePortfolio(
           symbol: sym,
           date: tx.date.slice(0, 10),
           shortfallQty: Number(remainingToSell.toFixed(4)),
+          soldQty: tx.quantity,
           message: `Sold ${tx.quantity} ${sym} on ${tx.date.slice(0, 10)}, but ${remainingToSell.toFixed(4)} shares had no matching prior buy lot in ${account?.name ?? tx.accountId}. You may be missing an older Webull CSV export or an opening Transfer-In lot.`,
         });
       }
