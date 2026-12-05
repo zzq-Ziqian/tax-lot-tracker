@@ -13,6 +13,7 @@ import {
   formatShares,
   txTypeLabel,
 } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface Props {
   ledger: LedgerData;
@@ -33,12 +34,18 @@ export const PositionsDashboard: React.FC<Props> = ({
   quoteStatus,
   onJumpToSimulator,
 }) => {
+  const { lang, t } = useI18n();
   const [search, setSearch] = useState('');
   const [accountFilter, setAccountFilter] = useState<string>('ALL');
   const [expandedTickers, setExpandedTickers] = useState<Record<string, boolean>>({});
   const [editingPriceSym, setEditingPriceSym] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState('');
   const [showAnomalies, setShowAnomalies] = useState(false);
+
+  const accountsById = useMemo(
+    () => new Map(ledger.accounts.map((a) => [a.id, a])),
+    [ledger.accounts],
+  );
 
   const filteredTickers = useMemo(() => {
     const q = search.trim().toUpperCase();
@@ -107,12 +114,12 @@ export const PositionsDashboard: React.FC<Props> = ({
       {/* Clean 4-Metric Summary Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="text-xs text-zinc-400">Portfolio Value</div>
+          <div className="text-xs text-zinc-400">{t.dashboard.portfolioValue}</div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.totalMarketValue)}
           </div>
           <div className="mt-1 text-xs tabular-nums text-zinc-500">
-            Basis {formatCurrency(snapshot.totals.totalCostBasis)}{' '}
+            {t.dashboard.basis} {formatCurrency(snapshot.totals.totalCostBasis)}{' '}
             <span
               className={
                 snapshot.totals.totalUnrealized >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -125,14 +132,14 @@ export const PositionsDashboard: React.FC<Props> = ({
 
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Long-Term (&gt;1 yr)</span>
+            <span>{t.dashboard.longTermTitle}</span>
             <span className="tabular-nums text-emerald-400">{formatPercent(ltSharePct)}</span>
           </div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.longTermValue)}
           </div>
           <div className="mt-1 text-xs tabular-nums text-zinc-500">
-            P/L{' '}
+            {t.dashboard.pl}{' '}
             <span
               className={
                 snapshot.totals.longTermUnrealized >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -145,14 +152,14 @@ export const PositionsDashboard: React.FC<Props> = ({
 
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
           <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Short-Term (≤1 yr)</span>
+            <span>{t.dashboard.shortTermTitle}</span>
             <span className="tabular-nums text-amber-400">{formatPercent(1 - ltSharePct)}</span>
           </div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(snapshot.totals.shortTermValue)}
           </div>
           <div className="mt-1 text-xs tabular-nums text-zinc-500">
-            P/L{' '}
+            {t.dashboard.pl}{' '}
             <span
               className={
                 snapshot.totals.shortTermUnrealized >= 0 ? 'text-amber-300' : 'text-rose-400'
@@ -166,18 +173,23 @@ export const PositionsDashboard: React.FC<Props> = ({
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
           <div className="flex items-center gap-1.5 text-xs text-zinc-400">
             <Clock className="h-3.5 w-3.5 text-sky-400" />
-            <span>Turning LT ≤60d</span>
+            <span>{t.dashboard.turningLtTitle}</span>
           </div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {snapshot.upcomingLongTermLots.length}{' '}
             <span className="text-sm font-normal text-zinc-500">
-              {snapshot.upcomingLongTermLots.length === 1 ? 'lot' : 'lots'}
+              {snapshot.upcomingLongTermLots.length === 1
+                ? t.dashboard.lotSingular
+                : t.dashboard.lotPlural}
             </span>
           </div>
           <div className="mt-1 truncate text-xs text-zinc-500">
             {snapshot.upcomingLongTermLots[0]
-              ? `Next: ${snapshot.upcomingLongTermLots[0].symbol} in ${snapshot.upcomingLongTermLots[0].daysUntilLongTerm}d`
-              : 'None within 60 days'}
+              ? t.dashboard.nextTurningLt(
+                  snapshot.upcomingLongTermLots[0].symbol,
+                  snapshot.upcomingLongTermLots[0].daysUntilLongTerm,
+                )
+              : t.dashboard.noneWithin60Days}
           </div>
         </div>
       </div>
@@ -185,7 +197,7 @@ export const PositionsDashboard: React.FC<Props> = ({
       {/* Compact Upcoming Long-Term Strip */}
       {snapshot.upcomingLongTermLots.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/35 px-4 py-3 text-xs">
-          <span className="mr-1 font-medium text-zinc-400">Turning Long-Term soon:</span>
+          <span className="mr-1 font-medium text-zinc-400">{t.dashboard.turningLtSoon}</span>
           {snapshot.upcomingLongTermLots.slice(0, 6).map((lot) => (
             <span
               key={lot.lotId}
@@ -193,9 +205,9 @@ export const PositionsDashboard: React.FC<Props> = ({
             >
               <strong className="text-white">{lot.symbol}</strong>
               <span className="tabular-nums text-zinc-400">
-                {formatShares(lot.remainingQuantity)} sh
+                {formatShares(lot.remainingQuantity)} {t.common.sh}
               </span>
-              <span className="text-sky-400">in {lot.daysUntilLongTerm}d</span>
+              <span className="text-sky-400">{t.dashboard.inDays(lot.daysUntilLongTerm)}</span>
               <span className="text-zinc-500">({lot.longTermDate})</span>
             </span>
           ))}
@@ -211,7 +223,7 @@ export const PositionsDashboard: React.FC<Props> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter ticker…"
+              placeholder={t.dashboard.filterTickerPlaceholder}
               className="w-48 rounded-lg border border-zinc-800 bg-zinc-900/70 py-1.5 pl-8 pr-3 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
             />
           </div>
@@ -221,7 +233,7 @@ export const PositionsDashboard: React.FC<Props> = ({
             onChange={(e) => setAccountFilter(e.target.value)}
             className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
-            <option value="ALL">All Accounts ({ledger.accounts.length})</option>
+            <option value="ALL">{t.common.allAccountsCount(ledger.accounts.length)}</option>
             {ledger.accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
                 {acc.name}
@@ -239,7 +251,7 @@ export const PositionsDashboard: React.FC<Props> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshingQuotes ? 'animate-spin' : ''}`} />
-            Refresh Prices
+            {t.dashboard.refreshPrices}
           </button>
         </div>
       </div>
@@ -247,8 +259,9 @@ export const PositionsDashboard: React.FC<Props> = ({
       {/* Positions Table */}
       {filteredTickers.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-800 p-12 text-center text-sm text-zinc-500">
-          No open positions found. Click <strong className="text-zinc-300">Sync Webull</strong> in
-          the top bar to fetch your accounts and lots.
+          {t.dashboard.emptyPositionsPrefix}{' '}
+          <strong className="text-zinc-300">{t.sync.button}</strong>{' '}
+          {t.dashboard.emptyPositionsSuffix}
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-900/40">
@@ -256,25 +269,26 @@ export const PositionsDashboard: React.FC<Props> = ({
             <table className="w-full text-left text-sm">
               <thead className="border-b border-zinc-800/80 text-xs font-medium text-zinc-500">
                 <tr>
-                  <th className="px-4 py-3">Ticker</th>
-                  <th className="px-4 py-3 text-right">Shares</th>
-                  <th className="px-4 py-3">Long-Term / Short-Term</th>
-                  <th className="px-4 py-3 text-right">Avg Basis</th>
-                  <th className="px-4 py-3 text-right">Price</th>
-                  <th className="px-4 py-3 text-right">Unrealized P/L</th>
-                  <th className="px-4 py-3 text-right">Next LT</th>
+                  <th className="px-4 py-3">{t.dashboard.colTicker}</th>
+                  <th className="px-4 py-3 text-right">{t.dashboard.colShares}</th>
+                  <th className="px-4 py-3">{t.dashboard.colLtSt}</th>
+                  <th className="px-4 py-3 text-right">{t.dashboard.colAvgBasis}</th>
+                  <th className="px-4 py-3 text-right">{t.dashboard.colPrice}</th>
+                  <th className="px-4 py-3 text-right">{t.dashboard.colUnrealizedPl}</th>
+                  <th className="px-4 py-3 text-right">{t.dashboard.colNextLt}</th>
                   <th className="px-4 py-3 text-right" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
-                {filteredTickers.map((t) => {
-                  const isOpen = !!expandedTickers[t.symbol];
-                  const ltPct = t.totalShares > 0 ? (t.longTermShares / t.totalShares) * 100 : 0;
+                {filteredTickers.map((tkr) => {
+                  const isOpen = !!expandedTickers[tkr.symbol];
+                  const ltPct =
+                    tkr.totalShares > 0 ? (tkr.longTermShares / tkr.totalShares) * 100 : 0;
 
                   return (
-                    <React.Fragment key={t.symbol}>
+                    <React.Fragment key={tkr.symbol}>
                       <tr
-                        onClick={() => toggleTicker(t.symbol)}
+                        onClick={() => toggleTicker(tkr.symbol)}
                         className="cursor-pointer transition hover:bg-zinc-800/40"
                       >
                         <td className="px-4 py-3.5">
@@ -285,10 +299,10 @@ export const PositionsDashboard: React.FC<Props> = ({
                               <ChevronRight className="h-4 w-4 text-zinc-500" />
                             )}
                             <div>
-                              <div className="font-semibold text-white">{t.symbol}</div>
-                              {t.byAccount.length > 1 && (
+                              <div className="font-semibold text-white">{tkr.symbol}</div>
+                              {tkr.byAccount.length > 1 && (
                                 <div className="text-[11px] text-zinc-500">
-                                  {t.byAccount.length} accounts
+                                  {t.dashboard.accountsCount(tkr.byAccount.length)}
                                 </div>
                               )}
                             </div>
@@ -296,17 +310,17 @@ export const PositionsDashboard: React.FC<Props> = ({
                         </td>
 
                         <td className="px-4 py-3.5 text-right font-medium tabular-nums text-zinc-100">
-                          {formatShares(t.totalShares)}
+                          {formatShares(tkr.totalShares)}
                         </td>
 
                         <td className="px-4 py-3.5">
                           <div className="w-48">
                             <div className="mb-1 flex justify-between text-xs tabular-nums">
                               <span className="text-emerald-400">
-                                LT {formatShares(t.longTermShares)}
+                                {t.common.lt} {formatShares(tkr.longTermShares)}
                               </span>
                               <span className="text-amber-400">
-                                ST {formatShares(t.shortTermShares)}
+                                {t.common.st} {formatShares(tkr.shortTermShares)}
                               </span>
                             </div>
                             <div className="flex h-1.5 overflow-hidden rounded-full bg-amber-500/25">
@@ -319,23 +333,23 @@ export const PositionsDashboard: React.FC<Props> = ({
                         </td>
 
                         <td className="px-4 py-3.5 text-right tabular-nums text-zinc-400">
-                          {formatCurrency(t.avgCostBasis)}
+                          {formatCurrency(tkr.avgCostBasis)}
                         </td>
 
                         <td
                           className="px-4 py-3.5 text-right tabular-nums"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {editingPriceSym === t.symbol ? (
+                          {editingPriceSym === tkr.symbol ? (
                             <input
                               type="number"
                               step="0.01"
                               autoFocus
                               value={priceDraft}
                               onChange={(e) => setPriceDraft(e.target.value)}
-                              onBlur={() => commitPriceEdit(t.symbol)}
+                              onBlur={() => commitPriceEdit(tkr.symbol)}
                               onKeyDown={(e) => {
-                                if (e.key === 'Enter') commitPriceEdit(t.symbol);
+                                if (e.key === 'Enter') commitPriceEdit(tkr.symbol);
                                 if (e.key === 'Escape') setEditingPriceSym(null);
                               }}
                               className="w-24 rounded border border-zinc-600 bg-zinc-950 px-2 py-0.5 text-right text-sm text-white focus:outline-none"
@@ -344,29 +358,31 @@ export const PositionsDashboard: React.FC<Props> = ({
                             <button
                               type="button"
                               onClick={() => {
-                                setEditingPriceSym(t.symbol);
+                                setEditingPriceSym(tkr.symbol);
                                 setPriceDraft(
-                                  t.currentPrice !== null ? String(t.currentPrice) : '',
+                                  tkr.currentPrice !== null ? String(tkr.currentPrice) : '',
                                 );
                               }}
-                              title="Click to edit price"
+                              title={t.dashboard.clickToEditPrice}
                               className="text-zinc-200 underline decoration-zinc-700 decoration-dashed underline-offset-4 hover:text-white"
                             >
-                              {t.currentPrice !== null ? formatCurrency(t.currentPrice) : 'Set'}
+                              {tkr.currentPrice !== null
+                                ? formatCurrency(tkr.currentPrice)
+                                : t.dashboard.setPrice}
                             </button>
                           )}
                         </td>
 
                         <td className="px-4 py-3.5 text-right tabular-nums">
-                          {t.unrealizedGainLoss !== null ? (
+                          {tkr.unrealizedGainLoss !== null ? (
                             <span
                               className={
-                                t.unrealizedGainLoss >= 0
+                                tkr.unrealizedGainLoss >= 0
                                   ? 'font-medium text-emerald-400'
                                   : 'font-medium text-rose-400'
                               }
                             >
-                              {formatCurrency(t.unrealizedGainLoss, true)}
+                              {formatCurrency(tkr.unrealizedGainLoss, true)}
                             </span>
                           ) : (
                             <span className="text-zinc-600">—</span>
@@ -374,10 +390,12 @@ export const PositionsDashboard: React.FC<Props> = ({
                         </td>
 
                         <td className="px-4 py-3.5 text-right text-xs tabular-nums">
-                          {t.nextLongTermDate ? (
-                            <span className="text-sky-400">{t.nextLongTermDays}d</span>
+                          {tkr.nextLongTermDate && tkr.nextLongTermDays !== null ? (
+                            <span className="text-sky-400">
+                              {t.common.daysShort(tkr.nextLongTermDays)}
+                            </span>
                           ) : (
-                            <span className="text-emerald-400">100% LT</span>
+                            <span className="text-emerald-400">{t.dashboard.allLt}</span>
                           )}
                         </td>
 
@@ -387,10 +405,10 @@ export const PositionsDashboard: React.FC<Props> = ({
                         >
                           <button
                             type="button"
-                            onClick={() => onJumpToSimulator(t.symbol)}
+                            onClick={() => onJumpToSimulator(tkr.symbol)}
                             className="rounded-md border border-zinc-700/80 px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
                           >
-                            Simulate
+                            {t.dashboard.simulate}
                           </button>
                         </td>
                       </tr>
@@ -400,7 +418,7 @@ export const PositionsDashboard: React.FC<Props> = ({
                         <tr className="bg-zinc-950/70">
                           <td colSpan={8} className="px-6 py-4">
                             <div className="space-y-4">
-                              {t.byAccount.map((acc) => (
+                              {tkr.byAccount.map((acc) => (
                                 <div key={acc.accountId}>
                                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                                     <div className="flex items-center gap-2">
@@ -411,13 +429,13 @@ export const PositionsDashboard: React.FC<Props> = ({
                                     </div>
                                     <div className="flex items-center gap-4 tabular-nums text-zinc-400">
                                       <span>
-                                        LT:{' '}
+                                        {t.common.lt}:{' '}
                                         <strong className="text-emerald-400">
                                           {formatShares(acc.longTermShares)}
                                         </strong>
                                       </span>
                                       <span>
-                                        ST:{' '}
+                                        {t.common.st}:{' '}
                                         <strong className="text-amber-400">
                                           {formatShares(acc.shortTermShares)}
                                         </strong>
@@ -429,27 +447,35 @@ export const PositionsDashboard: React.FC<Props> = ({
                                     <table className="w-full text-left text-xs">
                                       <thead className="border-b border-zinc-800/80 text-zinc-500">
                                         <tr>
-                                          <th className="py-1.5 pr-3 font-medium">Acquired</th>
-                                          <th className="py-1.5 pr-3 font-medium">Source</th>
-                                          <th className="py-1.5 pr-3 text-right font-medium">
-                                            Qty
+                                          <th className="py-1.5 pr-3 font-medium">
+                                            {t.dashboard.lotAcquired}
+                                          </th>
+                                          <th className="py-1.5 pr-3 font-medium">
+                                            {t.dashboard.lotSource}
                                           </th>
                                           <th className="py-1.5 pr-3 text-right font-medium">
-                                            Basis/sh
+                                            {t.dashboard.lotQty}
                                           </th>
-                                          <th className="py-1.5 pr-3 font-medium">Term</th>
                                           <th className="py-1.5 pr-3 text-right font-medium">
-                                            Long-Term Date
+                                            {t.dashboard.lotBasisPerSh}
                                           </th>
-                                          <th className="py-1.5 text-right font-medium">P/L</th>
+                                          <th className="py-1.5 pr-3 font-medium">
+                                            {t.dashboard.lotTerm}
+                                          </th>
+                                          <th className="py-1.5 pr-3 text-right font-medium">
+                                            {t.dashboard.lotLongTermDate}
+                                          </th>
+                                          <th className="py-1.5 text-right font-medium">
+                                            {t.dashboard.lotPl}
+                                          </th>
                                         </tr>
                                       </thead>
                                       <tbody className="divide-y divide-zinc-900">
                                         {acc.lots.map((lot) => {
                                           const lotUnreal =
-                                            t.currentPrice !== null
+                                            tkr.currentPrice !== null
                                               ? lot.remainingQuantity *
-                                                (t.currentPrice - lot.costBasisPerShare)
+                                                (tkr.currentPrice - lot.costBasisPerShare)
                                               : null;
                                           return (
                                             <tr key={lot.lotId} className="text-zinc-300">
@@ -457,7 +483,7 @@ export const PositionsDashboard: React.FC<Props> = ({
                                                 {lot.acquiredDate}
                                               </td>
                                               <td className="py-2 pr-3 text-zinc-400">
-                                                {txTypeLabel(lot.sourceType)}
+                                                {txTypeLabel(lot.sourceType, lang)}
                                               </td>
                                               <td className="py-2 pr-3 text-right tabular-nums text-white">
                                                 {formatShares(lot.remainingQuantity)}
@@ -468,18 +494,18 @@ export const PositionsDashboard: React.FC<Props> = ({
                                               <td className="py-2 pr-3">
                                                 {lot.term === 'LONG' ? (
                                                   <span className="text-emerald-400">
-                                                    LT · {lot.daysHeld}d
+                                                    {t.common.lt} · {t.common.daysShort(lot.daysHeld)}
                                                   </span>
                                                 ) : (
                                                   <span className="text-amber-400">
-                                                    ST · {lot.daysHeld}d
+                                                    {t.common.st} · {t.common.daysShort(lot.daysHeld)}
                                                   </span>
                                                 )}
                                               </td>
                                               <td className="py-2 pr-3 text-right font-mono text-zinc-400">
                                                 {lot.term === 'LONG'
                                                   ? lot.longTermDate
-                                                  : `${lot.longTermDate} (${lot.daysUntilLongTerm}d)`}
+                                                  : `${lot.longTermDate} (${t.common.daysShort(lot.daysUntilLongTerm)})`}
                                               </td>
                                               <td className="py-2 text-right tabular-nums">
                                                 {lotUnreal !== null ? (
@@ -525,11 +551,7 @@ export const PositionsDashboard: React.FC<Props> = ({
             onClick={() => setShowAnomalies((v) => !v)}
             className="flex w-full items-center justify-between text-left hover:text-zinc-200"
           >
-            <span>
-              {snapshot.anomalies.length} historical closed-lot{' '}
-              {snapshot.anomalies.length === 1 ? 'notice' : 'notices'} (pre-history sells; open
-              positions unaffected)
-            </span>
+            <span>{t.dashboard.anomaliesBanner(snapshot.anomalies.length)}</span>
             {showAnomalies ? (
               <ChevronDown className="h-3.5 w-3.5" />
             ) : (
@@ -539,7 +561,17 @@ export const PositionsDashboard: React.FC<Props> = ({
           {showAnomalies && (
             <ul className="mt-2.5 space-y-1 border-t border-zinc-800/80 pt-2.5 text-zinc-500">
               {snapshot.anomalies.map((a) => (
-                <li key={a.id}>• {a.message}</li>
+                <li key={a.id}>
+                  •{' '}
+                  {t.dashboard.anomalyMessage(
+                    a.soldQty,
+                    a.symbol,
+                    a.date,
+                    a.shortfallQty,
+                    accountsById.get(a.accountId)?.name ?? a.accountId,
+                    a.message,
+                  )}
+                </li>
               ))}
             </ul>
           )}

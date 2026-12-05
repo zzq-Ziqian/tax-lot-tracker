@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { LedgerData, PortfolioSnapshot } from '../types/ledger';
 import { formatCurrency, formatShares, txTypeLabel } from '../utils/format';
+import { useI18n } from '../i18n';
 
 interface Props {
   ledger: LedgerData;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
+  const { lang, t } = useI18n();
   const years = useMemo(() => {
     const set = new Set<number>();
     for (const r of snapshot.realized) set.add(r.taxYear);
@@ -52,7 +54,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-white">Realized Gains</h2>
+        <h2 className="text-base font-semibold text-white">{t.realized.title}</h2>
 
         <div className="flex flex-wrap gap-2">
           <select
@@ -60,7 +62,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
             onChange={(e) => setSelectedYear(e.target.value)}
             className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
-            <option value="ALL">All Years</option>
+            <option value="ALL">{t.realized.allYears}</option>
             {years.map((y) => (
               <option key={y} value={String(y)}>
                 {y}
@@ -73,7 +75,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
             onChange={(e) => setSelectedAccount(e.target.value)}
             className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-sm text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
-            <option value="ALL">All Accounts</option>
+            <option value="ALL">{t.common.allAccounts}</option>
             {ledger.accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -86,7 +88,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="text-xs text-zinc-400">Short-Term Net</div>
+          <div className="text-xs text-zinc-400">{t.realized.stNet}</div>
           <div
             className={`mt-1 text-2xl font-semibold tabular-nums ${
               summary.stNet >= 0 ? 'text-amber-300' : 'text-rose-400'
@@ -96,7 +98,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
           </div>
         </div>
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="text-xs text-zinc-400">Long-Term Net</div>
+          <div className="text-xs text-zinc-400">{t.realized.ltNet}</div>
           <div
             className={`mt-1 text-2xl font-semibold tabular-nums ${
               summary.ltNet >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -106,13 +108,13 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
           </div>
         </div>
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="text-xs text-zinc-400">Est. Tax</div>
+          <div className="text-xs text-zinc-400">{t.realized.estTax}</div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {formatCurrency(summary.estTax)}
           </div>
         </div>
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-4">
-          <div className="text-xs text-zinc-400">Wash-Sale Flags</div>
+          <div className="text-xs text-zinc-400">{t.realized.washFlags}</div>
           <div className="mt-1 text-2xl font-semibold tabular-nums text-white">
             {summary.washCount}
           </div>
@@ -125,16 +127,16 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-800/80 text-zinc-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Sold</th>
-                <th className="px-4 py-3 font-medium">Acquired</th>
-                <th className="px-4 py-3 font-medium">Ticker</th>
-                <th className="px-4 py-3 font-medium">Event</th>
-                <th className="px-4 py-3 text-right font-medium">Qty</th>
-                <th className="px-4 py-3 text-right font-medium">Basis</th>
-                <th className="px-4 py-3 text-right font-medium">Proceeds</th>
-                <th className="px-4 py-3 text-right font-medium">Gain / Loss</th>
-                <th className="px-4 py-3 font-medium">Term</th>
-                <th className="px-4 py-3 font-medium">Wash</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colSold}</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colAcquired}</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colTicker}</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colEvent}</th>
+                <th className="px-4 py-3 text-right font-medium">{t.realized.colQty}</th>
+                <th className="px-4 py-3 text-right font-medium">{t.realized.colBasis}</th>
+                <th className="px-4 py-3 text-right font-medium">{t.realized.colProceeds}</th>
+                <th className="px-4 py-3 text-right font-medium">{t.realized.colGainLoss}</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colTerm}</th>
+                <th className="px-4 py-3 font-medium">{t.realized.colWash}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/60">
@@ -143,7 +145,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
                   <td className="px-4 py-2.5 font-mono text-zinc-400">{r.soldDate}</td>
                   <td className="px-4 py-2.5 font-mono text-zinc-500">{r.acquiredDate}</td>
                   <td className="px-4 py-2.5 font-semibold text-white">{r.symbol}</td>
-                  <td className="px-4 py-2.5 text-zinc-400">{txTypeLabel(r.sellType)}</td>
+                  <td className="px-4 py-2.5 text-zinc-400">{txTypeLabel(r.sellType, lang)}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-zinc-100">
                     {formatShares(r.quantity)}
                   </td>
@@ -160,14 +162,14 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
                   </td>
                   <td className="px-4 py-2.5">
                     <span className={r.term === 'LONG' ? 'text-emerald-400' : 'text-amber-400'}>
-                      {r.term === 'LONG' ? 'LT' : 'ST'} ({r.daysHeld}d)
+                      {r.term === 'LONG' ? t.common.lt : t.common.st} ({t.common.daysShort(r.daysHeld)})
                     </span>
                   </td>
                   <td className="px-4 py-2.5">
                     {r.washSaleMatches.length > 0 ? (
                       <span className="text-rose-400">
                         {r.washSaleMatches.some((m) => m.isIraTrap)
-                          ? 'IRA Trap'
+                          ? t.realized.iraTrap
                           : `${r.washSaleMatches.length}`}
                       </span>
                     ) : (
@@ -179,7 +181,7 @@ export const RealizedGainsView: React.FC<Props> = ({ ledger, snapshot }) => {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-zinc-500">
-                    No realized disposals for this filter.
+                    {t.realized.empty}
                   </td>
                 </tr>
               )}

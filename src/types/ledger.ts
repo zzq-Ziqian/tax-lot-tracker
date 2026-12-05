@@ -134,6 +134,7 @@ export interface LedgerAnomaly {
   date: string;
   message: string;
   shortfallQty: number;
+  soldQty?: number;
 }
 
 export interface PositionAccountSummary {

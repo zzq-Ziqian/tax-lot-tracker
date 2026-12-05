@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
+import { Check, Languages, RefreshCw } from 'lucide-react';
 import type { Account, LedgerData, StockSplit, Transaction } from './types/ledger';
 import { computePortfolio, todayISO } from './engine/taxEngine';
 import { createEmptyLedger } from './data/sampleLedger';
@@ -13,27 +13,30 @@ import { PositionsDashboard } from './components/PositionsDashboard';
 import { SellSimulator } from './components/SellSimulator';
 import { LedgerManager } from './components/LedgerManager';
 import { RealizedGainsView } from './components/RealizedGainsView';
+import { useI18n } from './i18n';
 
 type TabKey = 'dashboard' | 'simulator' | 'ledger' | 'realized';
 
-const TABS: ReadonlyArray<readonly [TabKey, string]> = [
-  ['dashboard', 'Positions'],
-  ['simulator', 'Sell Simulator'],
-  ['ledger', 'Ledger'],
-  ['realized', 'Realized'],
-];
+const TAB_KEYS: readonly TabKey[] = ['dashboard', 'simulator', 'ledger', 'realized'];
+
+type SyncBannerState =
+  | { tone: 'ok'; totalNew: number; readOnlyVerified: boolean }
+  | { tone: 'error'; message?: string };
+
+type QuoteBannerState =
+  | { kind: 'updated' }
+  | { kind: 'partial'; count: number; failed: string[] }
+  | { kind: 'unavailable' };
 
 export const App: React.FC = () => {
+  const { t, toggleLang } = useI18n();
   const [ledger, setLedger] = useState<LedgerData | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
   const [simulatorSymbol, setSimulatorSymbol] = useState<string | null>(null);
   const [syncingWebull, setSyncingWebull] = useState(false);
-  const [syncMessage, setSyncMessage] = useState<{
-    text: string;
-    tone: 'ok' | 'error';
-  } | null>(null);
+  const [syncState, setSyncState] = useState<SyncBannerState | null>(null);
   const [refreshingQuotes, setRefreshingQuotes] = useState(false);
-  const [quoteStatus, setQuoteStatus] = useState<string | null>(null);
+  const [quoteState, setQuoteState] = useState<QuoteBannerState | null>(null);
   const initializedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
 
@@ -74,7 +77,7 @@ export const App: React.FC = () => {
 
   const handleSyncWebull = useCallback(async () => {
     setSyncingWebull(true);
-    setSyncMessage(null);
+    setSyncState(null);
     try {
       const res = await syncWebullFromServer();
       if (res.data) {
@@ -82,16 +85,16 @@ export const App: React.FC = () => {
         setLedger(res.data);
       }
       const totalNew = res.addedEquity + res.addedOptions + res.addedAssignments;
-      const summary = totalNew > 0 ? `Synced +${totalNew} new` : 'Up to date';
-      setSyncMessage({
-        text: res.readOnlyVerified ? `${summary} · Read-only` : summary,
+      setSyncState({
         tone: 'ok',
+        totalNew,
+        readOnlyVerified: Boolean(res.readOnlyVerified),
       });
     } catch (err) {
-      const raw = err instanceof Error ? err.message : 'Sync failed';
-      setSyncMessage({
-        text: raw.length > 90 ? `${raw.slice(0, 90)}…` : raw,
+      const raw = err instanceof Error ? err.message : undefined;
+      setSyncState({
         tone: 'error',
+        message: raw ? (raw.length > 90 ? `${raw.slice(0, 90)}…` : raw) : undefined,
       });
     } finally {
       setSyncingWebull(false);
@@ -111,7 +114,7 @@ export const App: React.FC = () => {
   const handleRefreshQuotes = useCallback(async () => {
     if (!snapshot || snapshot.tickers.length === 0) return;
     setRefreshingQuotes(true);
-    setQuoteStatus(null);
+    setQuoteState(null);
     try {
       const syms = snapshot.tickers.map((t) => t.symbol);
       const { quotes, failed } = await fetchLiveQuotes(syms);
@@ -122,17 +125,37 @@ export const App: React.FC = () => {
           priceOverrides: { ...prev.priceOverrides, ...quotes },
         }));
       }
-      setQuoteStatus(
-        failed.length > 0
-          ? `Updated ${count} prices (${failed.join(', ')} unavailable)`
-          : `Prices updated`,
+      setQuoteState(
+        failed.length > 0 ? { kind: 'partial', count, failed } : { kind: 'updated' },
       );
     } catch {
-      setQuoteStatus('Price refresh unavailable');
+      setQuoteState({ kind: 'unavailable' });
     } finally {
       setRefreshingQuotes(false);
     }
   }, [snapshot, updateLedger]);
+
+  const syncMessage = useMemo(() => {
+    if (!syncState) return null;
+    if (syncState.tone === 'error') {
+      return { tone: 'error' as const, text: syncState.message ?? t.sync.failed };
+    }
+    const summary =
+      syncState.totalNew > 0 ? t.sync.syncedNew(syncState.totalNew) : t.sync.upToDate;
+    return {
+      tone: 'ok' as const,
+      text: syncState.readOnlyVerified ? `${summary}${t.sync.readOnlySuffix}` : summary,
+    };
+  }, [syncState, t]);
+
+  const quoteStatus = useMemo(() => {
+    if (!quoteState) return null;
+    if (quoteState.kind === 'updated') return t.quotes.updated;
+    if (quoteState.kind === 'partial') {
+      return t.quotes.updatedPartial(quoteState.count, quoteState.failed);
+    }
+    return t.quotes.unavailable;
+  }, [quoteState, t]);
 
   const handleJumpToSimulator = useCallback((symbol: string) => {
     setSimulatorSymbol(symbol);
@@ -224,7 +247,7 @@ export const App: React.FC = () => {
   if (!ledger || !snapshot) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-500">
-        Loading ledger...
+        {t.loadingLedger}
       </div>
     );
   }
@@ -236,11 +259,11 @@ export const App: React.FC = () => {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <span className="text-sm font-semibold tracking-tight text-white">
-              Webull Tax Lots
+              {t.brand}
             </span>
 
             <nav className="flex items-center gap-1">
-              {TABS.map(([key, label]) => (
+              {TAB_KEYS.map((key) => (
                 <button
                   key={key}
                   type="button"
@@ -251,13 +274,13 @@ export const App: React.FC = () => {
                       : 'text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
-                  {label}
+                  {t.tabs[key]}
                 </button>
               ))}
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {syncMessage && (
               <span
                 className={`inline-flex items-center gap-1.5 text-xs ${
@@ -270,12 +293,22 @@ export const App: React.FC = () => {
             )}
             <button
               type="button"
+              onClick={toggleLang}
+              title={t.switchLangTitle}
+              aria-label={t.switchLangTitle}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
+            >
+              <Languages className="h-3.5 w-3.5 text-zinc-400" />
+              {t.switchLangLabel}
+            </button>
+            <button
+              type="button"
               onClick={handleSyncWebull}
               disabled={syncingWebull}
               className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncingWebull ? 'animate-spin' : ''}`} />
-              {syncingWebull ? 'Syncing…' : 'Sync Webull'}
+              {syncingWebull ? t.sync.syncing : t.sync.button}
             </button>
           </div>
         </div>
@@ -322,7 +355,7 @@ export const App: React.FC = () => {
         )}
 
         <footer className="mt-14 border-t border-zinc-900 pt-4 text-center text-xs text-zinc-600">
-          For personal tax-lot estimation only — reconcile against your Webull Form 1099-B before filing.
+          {t.footer}
         </footer>
       </main>
     </div>
